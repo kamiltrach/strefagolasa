@@ -290,6 +290,46 @@
         .article-content{color:var(--white);line-height:1.85;font-size:.98rem}
         @media(max-width:850px){.home-news-grid,.news-layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:560px){.home-news-grid,.news-layout{grid-template-columns:1fr}.news-card-image,.news-card-featured .news-card-image{height:205px}.article-gallery{grid-template-columns:1fr}.article-gallery img{height:220px}.news-heading h1{font-size:1.8rem}}
+    
+
+        /* Tabele mobilne: cała tabela mieści się na ekranie bez przewijania w bok */
+        @media(max-width:600px){
+            .table-container{width:100%;max-width:100%;overflow-x:hidden;-webkit-overflow-scrolling:auto;margin:0 0 1rem;padding:0;border-radius:14px;}
+            .table-wrap{width:100%;min-width:0;max-width:100%;border-radius:14px;overflow:hidden;}
+            .table-wrap table{display:table;width:100%;min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse;}
+            .table-wrap th{padding:9px 3px;font-size:.54rem;line-height:1.15;letter-spacing:0;text-align:center;white-space:normal;overflow-wrap:anywhere;}
+            .table-wrap td{padding:9px 3px;font-size:.72rem;line-height:1.2;overflow:hidden;overflow-wrap:anywhere;}
+            .table-wrap td:first-child{width:auto;text-align:center;font-size:.78rem;}
+            .table-wrap .team-cell{min-width:0;width:100%;gap:5px;overflow:hidden;}
+            .table-wrap .table-crest,.table-wrap .team-crest{display:none!important;}
+            .table-wrap .team-name{display:block;min-width:0;max-width:100%;font-size:.71rem;line-height:1.2;white-space:normal;overflow:hidden;text-overflow:clip;overflow-wrap:anywhere;}
+
+            /* Tabela ligowa: pozycja, drużyna, mecze, punkty, bilans */
+            .league-table th:nth-child(1),.league-table td:nth-child(1){width:8%;}
+            .league-table th:nth-child(2),.league-table td:nth-child(2){width:47%;text-align:left;}
+            .league-table th:nth-child(3),.league-table td:nth-child(3){width:10%;text-align:center;}
+            .league-table th:nth-child(4),.league-table td:nth-child(4){width:12%;text-align:center;}
+            .league-table th:nth-child(5),.league-table td:nth-child(5){width:23%;text-align:center;}
+            .league-table td:nth-child(2){padding-left:7px;}
+
+            /* Klasyfikacja strzelców i asystentów */
+            .stats-table th:nth-child(1),.stats-table td:nth-child(1){width:8%;text-align:center;}
+            .stats-table th:nth-child(2),.stats-table td:nth-child(2){width:34%;text-align:left;}
+            .stats-table th:nth-child(3),.stats-table td:nth-child(3){width:43%;text-align:left;}
+            .stats-table th:nth-child(4),.stats-table td:nth-child(4){width:15%;text-align:center;}
+            .stats-table td:nth-child(2),.stats-table td:nth-child(3){font-size:.69rem;}
+            .stats-table td:nth-child(4){font-size:.9rem!important;}
+        }
+        @media(max-width:380px){
+            .table-wrap th{padding:8px 2px;font-size:.5rem;}
+            .table-wrap td{padding:8px 2px;font-size:.66rem;}
+            .table-wrap .team-name{font-size:.66rem;}
+            .league-table th:nth-child(2),.league-table td:nth-child(2){width:45%;}
+            .league-table th:nth-child(5),.league-table td:nth-child(5){width:25%;}
+            .stats-table th:nth-child(2),.stats-table td:nth-child(2){width:33%;}
+            .stats-table th:nth-child(3),.stats-table td:nth-child(3){width:43%;}
+        }
+
     </style>
 </head>
 <body>
@@ -377,7 +417,7 @@
                 <h2>Szybki podgląd <span>tabeli</span></h2>
                 <div class="table-container">
                     <div class="table-wrap">
-                        <table><thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Pkt</th><th>Bilans</th></tr></thead><tbody id="home-tb"></tbody></table>
+                        <table class="league-table home-league-table"><thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Pkt</th><th>Bilans</th></tr></thead><tbody id="home-tb"></tbody></table>
                     </div>
                 </div>
                 <div class="legend" id="home-legend"></div>
@@ -433,7 +473,7 @@
             </div>
             <div class="table-container anim d1">
                 <div class="table-wrap">
-                    <table><thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Pkt</th><th>Bilans</th></tr></thead><tbody id="tb"></tbody></table>
+                    <table class="league-table"><thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Pkt</th><th>Bilans</th></tr></thead><tbody id="tb"></tbody></table>
                 </div>
             </div>
             <div class="legend anim d2" id="table-legend"></div>
@@ -462,7 +502,7 @@
 
             <div class="table-container anim d2">
                 <div class="table-wrap">
-                    <table>
+                    <table class="stats-table">
                         <thead id="stats-th"></thead>
                         <tbody id="stats-tb"></tbody>
                     </table>

@@ -60,6 +60,18 @@
         .section{display:none;}.section.active{display:block;}
 
         .sub-nav-container{margin-bottom:2.2rem;}
+        .group-toggle{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;padding:5px;width:max-content;max-width:100%;background:rgba(0,0,0,.24);border:1px solid var(--border);border-radius:13px;}
+        .grp-tab{padding:9px 14px;border-radius:9px;font-size:.76rem;font-weight:750;color:var(--muted);white-space:nowrap;transition:all .2s ease;}
+        .grp-tab:hover{color:var(--white);background:rgba(255,255,255,.06);}
+        .grp-tab.active{color:var(--navy);background:linear-gradient(135deg,var(--green),#a7ef62);box-shadow:0 4px 14px var(--green-glow);}
+        .league-picker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:min(100%,520px);padding:11px 14px;margin:0 0 16px;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:12px;}
+        .league-picker-label{display:flex;align-items:center;gap:8px;min-width:105px;color:var(--muted);font-size:.72rem;font-weight:750;letter-spacing:.35px;text-transform:uppercase;}
+        .league-picker-label i{color:var(--green);font-size:.9rem;}
+        .league-picker-select{flex:1;min-width:190px;width:auto;margin:0;padding:9px 34px 9px 12px;border:1px solid var(--border);border-radius:9px;background:rgba(0,0,0,.28);color:var(--white);font-size:.82rem;font-weight:650;outline:none;}
+        .league-picker-select:focus,.halowa-switcher-select:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow);}
+        .grp-halowa{width:100%;}
+        .halowa-switcher{margin:0 0 16px;}
+        @media(max-width:600px){.group-toggle{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.grp-tab{padding:10px 8px;font-size:.72rem;}.league-picker{width:100%;gap:8px;padding:10px;}.league-picker-label{min-width:100%;}.league-picker-select{min-width:0;width:100%;}}
         .group-toggle{display:inline-flex;gap:4px;margin-bottom:0.9rem;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:4px;background:rgba(0,0,0,0.22);border:1px solid var(--border);border-radius:13px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.03),0 8px 24px rgba(0,0,0,0.12);contain:layout paint;}
         .group-toggle::-webkit-scrollbar{display:none;}
         .grp-tab{position:relative;padding:0.5rem 1rem;border-radius:9px;font-size:0.75rem;font-weight:700;color:var(--muted);background:transparent;border:1px solid transparent;transition:color .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease),transform .22s var(--ease);white-space:nowrap;cursor:pointer;will-change:background-color,transform;}
@@ -73,6 +85,15 @@
         .sub-tab:hover{color:var(--white);background:rgba(255,255,255,0.035);}
         .sub-tab.active{color:var(--green);background:linear-gradient(180deg,rgba(126,211,33,0.10),rgba(126,211,33,0.02));}
         .sub-tab.active::after{transform:scaleX(1);}
+
+        /* Kompaktowy przełącznik sezonu i grup Ligi Halowej Tryńcza */
+        .halowa-switcher{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:max-content;max-width:100%;padding:9px 12px;margin:10px 0 16px;background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:12px;}
+        .halowa-switcher-title{display:flex;align-items:center;gap:7px;color:var(--green);font-size:.68rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;white-space:nowrap;}
+        .halowa-switcher-field{display:flex;align-items:center;gap:7px;min-width:0;}
+        .halowa-switcher-field span{font-size:.68rem;color:var(--muted);white-space:nowrap;}
+        .halowa-switcher-select{width:auto;min-width:145px;max-width:220px;margin:0;padding:8px 30px 8px 10px;border-radius:8px;font-size:.76rem;background:rgba(0,0,0,.32);}
+        .halowa-switcher-select:disabled{opacity:.55;cursor:not-allowed;}
+        .halowa-switcher-empty{font-size:.74rem;color:var(--muted);}
 
         .table-wrap{contain:layout paint;isolation:isolate;}
         .table-wrap table{content-visibility:auto;}
@@ -208,6 +229,9 @@
             .card{padding:1.35rem;border-radius:16px;}
             .sub-nav-container{margin-bottom:1.6rem;}
             .sub-tab{padding:0.75rem 1.1rem;font-size:0.75rem;}
+            .halowa-switcher{width:100%;gap:8px;padding:9px 10px;}
+            .halowa-switcher-field{flex:1 1 135px;}
+            .halowa-switcher-select{min-width:0;max-width:none;flex:1;width:100%;}
             .form-grid,.form-grid-3{grid-template-columns:1fr;gap:8px;}
             .logo-img{height:38px;}
             .contact-grid{grid-template-columns:1fr;}
@@ -283,7 +307,6 @@
             <button class="tab" onclick="go('matches')">Rozgrywki</button>
             <button class="tab" onclick="go('table')">Tabela</button>
             <button class="tab" onclick="go('stats')">Statystyki</button>
-            <button class="tab" onclick="go('transfers')">Transfery</button>
             <button class="tab" onclick="go('streams')">Transmisje</button>
             <button class="tab" onclick="go('posts')">Aktualności</button>
             <button class="tab" onclick="go('articles')">Artykuły</button>
@@ -370,48 +393,13 @@
                     <button class="grp-tab active" onclick="switchGroup('matches', 'okr', this)">IV Liga & Okręgowe</button>
                     <button class="grp-tab" onclick="switchGroup('matches', 'a', this)">A Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('matches', 'b', this)">B Klasy</button>
+                    <button class="grp-tab" onclick="switchGroup('matches', 'halowa', this)"><i class="fa-solid fa-futbol"></i> Liga Halowa</button>
                 </div>
-                <div class="sub-nav grp-okr">
-                    <button class="sub-tab active" onclick="filterM('all',this)">Wszystkie Ligi</button>
-                    <button class="sub-tab" onclick="filterM('iv_liga',this)">IV Liga</button>
-                    <button class="sub-tab" onclick="filterM('okr_jaroslaw',this)">Okr. Jarosław</button>
-                    <button class="sub-tab" onclick="filterM('okr_krosno',this)">Okr. Krosno</button>
-                    <button class="sub-tab" onclick="filterM('okr_rzeszow',this)">Okr. Rzeszów</button>
-                    <button class="sub-tab" onclick="filterM('okr_debica',this)">Okr. Dębica</button>
-                    <button class="sub-tab" onclick="filterM('okr_stalowa',this)">Okr. Stalowa Wola</button>
-                </div>
-                <div class="sub-nav grp-a" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="filterM('a_przeworsk',this)">A Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="filterM('a_jaroslaw',this)">A Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="filterM('a_rzeszow',this)">A Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="filterM('a_debica',this)">A Klasa Dębica</button>
-                    <button class="sub-tab" onclick="filterM('a_krosno_1',this)">A Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="filterM('a_krosno_2',this)">A Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="filterM('a_krosno_3',this)">A Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="filterM('a_lancut',this)">A Klasa Łańcut</button>
-                    <button class="sub-tab" onclick="filterM('a_mielec',this)">A Klasa Mielec</button>
-                    <button class="sub-tab" onclick="filterM('a_stalowa_1',this)">A Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="filterM('a_stalowa_2',this)">A Klasa Stalowa Wola II</button>
-                </div>
-                <div class="sub-nav grp-b" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="filterM('b_przeworsk',this)">B Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="filterM('b_jaroslaw',this)">B Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="filterM('b_rzeszow',this)">B Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="filterM('b_debica_1',this)">B Klasa Dębica I</button>
-                    <button class="sub-tab" onclick="filterM('b_debica_2',this)">B Klasa Dębica II</button>
-                    <button class="sub-tab" onclick="filterM('b_krosno_1',this)">B Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="filterM('b_krosno_2',this)">B Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="filterM('b_krosno_3',this)">B Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="filterM('b_krosno_4',this)">B Klasa Krosno IV</button>
-                    <button class="sub-tab" onclick="filterM('b_krosno_5',this)">B Klasa Krosno V</button>
-                    <button class="sub-tab" onclick="filterM('b_lancut_1',this)">B Klasa Łańcut I</button>
-                    <button class="sub-tab" onclick="filterM('b_lancut_2',this)">B Klasa Łańcut II</button>
-                    <button class="sub-tab" onclick="filterM('b_mielec_1',this)">B Klasa Mielec I</button>
-                    <button class="sub-tab" onclick="filterM('b_mielec_2',this)">B Klasa Mielec II</button>
-                    <button class="sub-tab" onclick="filterM('b_kolbuszowa',this)">B Klasa Kolbuszowa</button>
-                    <button class="sub-tab" onclick="filterM('b_stalowa_1',this)">B Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="filterM('b_stalowa_2',this)">B Klasa Stalowa Wola II</button>
-                    <button class="sub-tab" onclick="filterM('b_stalowa_3',this)">B Klasa Stalowa Wola III</button>
+                <div class="league-picker grp-okr"><label class="league-picker-label"><i class="fa-solid fa-futbol"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="filterM(this.value,null)"><option value="all">Wszystkie ligi</option><option value="iv_liga">IV Liga</option><option value="okr_jaroslaw">Okręg Jarosław</option><option value="okr_krosno">Okręg Krosno</option><option value="okr_rzeszow">Okręg Rzeszów</option><option value="okr_debica">Okręg Dębica</option><option value="okr_stalowa">Okręg Stalowa Wola</option></select></div>
+                <div class="league-picker grp-a" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-shield-halved"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="filterM(this.value,null)"><option value="a_przeworsk">Przeworsk</option><option value="a_jaroslaw">Jarosław</option><option value="a_rzeszow">Rzeszów</option><option value="a_debica">Dębica</option><option value="a_krosno_1">Krosno I</option><option value="a_krosno_2">Krosno II</option><option value="a_krosno_3">Krosno III</option><option value="a_lancut">Łańcut</option><option value="a_mielec">Mielec</option><option value="a_stalowa_1">Stalowa Wola I</option><option value="a_stalowa_2">Stalowa Wola II</option></select></div>
+                <div class="league-picker grp-b" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-layer-group"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="filterM(this.value,null)"><option value="b_przeworsk">Przeworsk</option><option value="b_jaroslaw">Jarosław</option><option value="b_rzeszow">Rzeszów</option><option value="b_debica_1">Dębica I</option><option value="b_debica_2">Dębica II</option><option value="b_krosno_1">Krosno I</option><option value="b_krosno_2">Krosno II</option><option value="b_krosno_3">Krosno III</option><option value="b_krosno_4">Krosno IV</option><option value="b_krosno_5">Krosno V</option><option value="b_lancut_1">Łańcut I</option><option value="b_lancut_2">Łańcut II</option><option value="b_mielec_1">Mielec I</option><option value="b_mielec_2">Mielec II</option><option value="b_kolbuszowa">Kolbuszowa</option><option value="b_stalowa_1">Stalowa Wola I</option><option value="b_stalowa_2">Stalowa Wola II</option><option value="b_stalowa_3">Stalowa Wola III</option></select></div>
+                <div class="league-picker grp-halowa" style="display:none;">
+                    <div id="halowa-nav-matches" class="halowa-switcher"></div>
                 </div>
             </div>
 
@@ -434,47 +422,13 @@
                     <button class="grp-tab active" onclick="switchGroup('table', 'okr', this)">IV Liga & Okręgowe</button>
                     <button class="grp-tab" onclick="switchGroup('table', 'a', this)">A Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('table', 'b', this)">B Klasy</button>
+                    <button class="grp-tab" onclick="switchGroup('table', 'halowa', this)"><i class="fa-solid fa-futbol"></i> Liga Halowa</button>
                 </div>
-                <div class="sub-nav grp-okr">
-                    <button class="sub-tab active" onclick="loadTable('iv_liga',this)">IV Liga</button>
-                    <button class="sub-tab" onclick="loadTable('okr_jaroslaw',this)">Okr. Jarosław</button>
-                    <button class="sub-tab" onclick="loadTable('okr_krosno',this)">Okr. Krosno</button>
-                    <button class="sub-tab" onclick="loadTable('okr_rzeszow',this)">Okr. Rzeszów</button>
-                    <button class="sub-tab" onclick="loadTable('okr_debica',this)">Okr. Dębica</button>
-                    <button class="sub-tab" onclick="loadTable('okr_stalowa',this)">Okr. Stalowa Wola</button>
-                </div>
-                <div class="sub-nav grp-a" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="loadTable('a_przeworsk',this)">A Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="loadTable('a_jaroslaw',this)">A Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="loadTable('a_rzeszow',this)">A Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="loadTable('a_debica',this)">A Klasa Dębica</button>
-                    <button class="sub-tab" onclick="loadTable('a_krosno_1',this)">A Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="loadTable('a_krosno_2',this)">A Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="loadTable('a_krosno_3',this)">A Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="loadTable('a_lancut',this)">A Klasa Łańcut</button>
-                    <button class="sub-tab" onclick="loadTable('a_mielec',this)">A Klasa Mielec</button>
-                    <button class="sub-tab" onclick="loadTable('a_stalowa_1',this)">A Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="loadTable('a_stalowa_2',this)">A Klasa Stalowa Wola II</button>
-                </div>
-                <div class="sub-nav grp-b" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="loadTable('b_przeworsk',this)">B Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="loadTable('b_jaroslaw',this)">B Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="loadTable('b_rzeszow',this)">B Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="loadTable('b_debica_1',this)">B Klasa Dębica I</button>
-                    <button class="sub-tab" onclick="loadTable('b_debica_2',this)">B Klasa Dębica II</button>
-                    <button class="sub-tab" onclick="loadTable('b_krosno_1',this)">B Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="loadTable('b_krosno_2',this)">B Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="loadTable('b_krosno_3',this)">B Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="loadTable('b_krosno_4',this)">B Klasa Krosno IV</button>
-                    <button class="sub-tab" onclick="loadTable('b_krosno_5',this)">B Klasa Krosno V</button>
-                    <button class="sub-tab" onclick="loadTable('b_lancut_1',this)">B Klasa Łańcut I</button>
-                    <button class="sub-tab" onclick="loadTable('b_lancut_2',this)">B Klasa Łańcut II</button>
-                    <button class="sub-tab" onclick="loadTable('b_mielec_1',this)">B Klasa Mielec I</button>
-                    <button class="sub-tab" onclick="loadTable('b_mielec_2',this)">B Klasa Mielec II</button>
-                    <button class="sub-tab" onclick="loadTable('b_kolbuszowa',this)">B Klasa Kolbuszowa</button>
-                    <button class="sub-tab" onclick="loadTable('b_stalowa_1',this)">B Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="loadTable('b_stalowa_2',this)">B Klasa Stalowa Wola II</button>
-                    <button class="sub-tab" onclick="loadTable('b_stalowa_3',this)">B Klasa Stalowa Wola III</button>
+                <div class="league-picker grp-okr"><label class="league-picker-label"><i class="fa-solid fa-futbol"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadTable(this.value,null)"><option value="iv_liga">IV Liga</option><option value="okr_jaroslaw">Okręg Jarosław</option><option value="okr_krosno">Okręg Krosno</option><option value="okr_rzeszow">Okręg Rzeszów</option><option value="okr_debica">Okręg Dębica</option><option value="okr_stalowa">Okręg Stalowa Wola</option></select></div>
+                <div class="league-picker grp-a" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-shield-halved"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadTable(this.value,null)"><option value="a_przeworsk">Przeworsk</option><option value="a_jaroslaw">Jarosław</option><option value="a_rzeszow">Rzeszów</option><option value="a_debica">Dębica</option><option value="a_krosno_1">Krosno I</option><option value="a_krosno_2">Krosno II</option><option value="a_krosno_3">Krosno III</option><option value="a_lancut">Łańcut</option><option value="a_mielec">Mielec</option><option value="a_stalowa_1">Stalowa Wola I</option><option value="a_stalowa_2">Stalowa Wola II</option></select></div>
+                <div class="league-picker grp-b" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-layer-group"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadTable(this.value,null)"><option value="b_przeworsk">Przeworsk</option><option value="b_jaroslaw">Jarosław</option><option value="b_rzeszow">Rzeszów</option><option value="b_debica_1">Dębica I</option><option value="b_debica_2">Dębica II</option><option value="b_krosno_1">Krosno I</option><option value="b_krosno_2">Krosno II</option><option value="b_krosno_3">Krosno III</option><option value="b_krosno_4">Krosno IV</option><option value="b_krosno_5">Krosno V</option><option value="b_lancut_1">Łańcut I</option><option value="b_lancut_2">Łańcut II</option><option value="b_mielec_1">Mielec I</option><option value="b_mielec_2">Mielec II</option><option value="b_kolbuszowa">Kolbuszowa</option><option value="b_stalowa_1">Stalowa Wola I</option><option value="b_stalowa_2">Stalowa Wola II</option><option value="b_stalowa_3">Stalowa Wola III</option></select></div>
+                <div class="league-picker grp-halowa" style="display:none;">
+                    <div id="halowa-nav-table" class="halowa-switcher"></div>
                 </div>
             </div>
             <div class="table-container anim d1">
@@ -491,47 +445,13 @@
                     <button class="grp-tab active" onclick="switchGroup('stats', 'okr', this)">IV Liga & Okręgowe</button>
                     <button class="grp-tab" onclick="switchGroup('stats', 'a', this)">A Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('stats', 'b', this)">B Klasy</button>
+                    <button class="grp-tab" onclick="switchGroup('stats', 'halowa', this)"><i class="fa-solid fa-futbol"></i> Liga Halowa</button>
                 </div>
-                <div class="sub-nav grp-okr">
-                    <button class="sub-tab active" onclick="loadStats('iv_liga',this)">IV Liga</button>
-                    <button class="sub-tab" onclick="loadStats('okr_jaroslaw',this)">Okr. Jarosław</button>
-                    <button class="sub-tab" onclick="loadStats('okr_krosno',this)">Okr. Krosno</button>
-                    <button class="sub-tab" onclick="loadStats('okr_rzeszow',this)">Okr. Rzeszów</button>
-                    <button class="sub-tab" onclick="loadStats('okr_debica',this)">Okr. Dębica</button>
-                    <button class="sub-tab" onclick="loadStats('okr_stalowa',this)">Okr. Stalowa Wola</button>
-                </div>
-                <div class="sub-nav grp-a" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="loadStats('a_przeworsk',this)">A Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="loadStats('a_jaroslaw',this)">A Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="loadStats('a_rzeszow',this)">A Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="loadStats('a_debica',this)">A Klasa Dębica</button>
-                    <button class="sub-tab" onclick="loadStats('a_krosno_1',this)">A Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="loadStats('a_krosno_2',this)">A Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="loadStats('a_krosno_3',this)">A Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="loadStats('a_lancut',this)">A Klasa Łańcut</button>
-                    <button class="sub-tab" onclick="loadStats('a_mielec',this)">A Klasa Mielec</button>
-                    <button class="sub-tab" onclick="loadStats('a_stalowa_1',this)">A Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="loadStats('a_stalowa_2',this)">A Klasa Stalowa Wola II</button>
-                </div>
-                <div class="sub-nav grp-b" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="loadStats('b_przeworsk',this)">B Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="loadStats('b_jaroslaw',this)">B Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="loadStats('b_rzeszow',this)">B Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="loadStats('b_debica_1',this)">B Klasa Dębica I</button>
-                    <button class="sub-tab" onclick="loadStats('b_debica_2',this)">B Klasa Dębica II</button>
-                    <button class="sub-tab" onclick="loadStats('b_krosno_1',this)">B Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="loadStats('b_krosno_2',this)">B Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="loadStats('b_krosno_3',this)">B Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="loadStats('b_krosno_4',this)">B Klasa Krosno IV</button>
-                    <button class="sub-tab" onclick="loadStats('b_krosno_5',this)">B Klasa Krosno V</button>
-                    <button class="sub-tab" onclick="loadStats('b_lancut_1',this)">B Klasa Łańcut I</button>
-                    <button class="sub-tab" onclick="loadStats('b_lancut_2',this)">B Klasa Łańcut II</button>
-                    <button class="sub-tab" onclick="loadStats('b_mielec_1',this)">B Klasa Mielec I</button>
-                    <button class="sub-tab" onclick="loadStats('b_mielec_2',this)">B Klasa Mielec II</button>
-                    <button class="sub-tab" onclick="loadStats('b_kolbuszowa',this)">B Klasa Kolbuszowa</button>
-                    <button class="sub-tab" onclick="loadStats('b_stalowa_1',this)">B Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="loadStats('b_stalowa_2',this)">B Klasa Stalowa Wola II</button>
-                    <button class="sub-tab" onclick="loadStats('b_stalowa_3',this)">B Klasa Stalowa Wola III</button>
+                <div class="league-picker grp-okr"><label class="league-picker-label"><i class="fa-solid fa-futbol"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadStats(this.value,null)"><option value="iv_liga">IV Liga</option><option value="okr_jaroslaw">Okręg Jarosław</option><option value="okr_krosno">Okręg Krosno</option><option value="okr_rzeszow">Okręg Rzeszów</option><option value="okr_debica">Okręg Dębica</option><option value="okr_stalowa">Okręg Stalowa Wola</option></select></div>
+                <div class="league-picker grp-a" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-shield-halved"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadStats(this.value,null)"><option value="a_przeworsk">Przeworsk</option><option value="a_jaroslaw">Jarosław</option><option value="a_rzeszow">Rzeszów</option><option value="a_debica">Dębica</option><option value="a_krosno_1">Krosno I</option><option value="a_krosno_2">Krosno II</option><option value="a_krosno_3">Krosno III</option><option value="a_lancut">Łańcut</option><option value="a_mielec">Mielec</option><option value="a_stalowa_1">Stalowa Wola I</option><option value="a_stalowa_2">Stalowa Wola II</option></select></div>
+                <div class="league-picker grp-b" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-layer-group"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadStats(this.value,null)"><option value="b_przeworsk">Przeworsk</option><option value="b_jaroslaw">Jarosław</option><option value="b_rzeszow">Rzeszów</option><option value="b_debica_1">Dębica I</option><option value="b_debica_2">Dębica II</option><option value="b_krosno_1">Krosno I</option><option value="b_krosno_2">Krosno II</option><option value="b_krosno_3">Krosno III</option><option value="b_krosno_4">Krosno IV</option><option value="b_krosno_5">Krosno V</option><option value="b_lancut_1">Łańcut I</option><option value="b_lancut_2">Łańcut II</option><option value="b_mielec_1">Mielec I</option><option value="b_mielec_2">Mielec II</option><option value="b_kolbuszowa">Kolbuszowa</option><option value="b_stalowa_1">Stalowa Wola I</option><option value="b_stalowa_2">Stalowa Wola II</option><option value="b_stalowa_3">Stalowa Wola III</option></select></div>
+                <div class="league-picker grp-halowa" style="display:none;">
+                    <div id="halowa-nav-stats" class="halowa-switcher"></div>
                 </div>
             </div>
 
@@ -548,60 +468,6 @@
                     </table>
                 </div>
             </div>
-        </section>
-
-        <section id="transfers" class="section">
-            <div class="sub-nav-container anim" id="transfers-sub">
-                <div class="group-toggle">
-                    <button class="grp-tab active" onclick="switchGroup('transfers', 'okr', this)">IV Liga & Okręgowe</button>
-                    <button class="grp-tab" onclick="switchGroup('transfers', 'a', this)">A Klasy</button>
-                    <button class="grp-tab" onclick="switchGroup('transfers', 'b', this)">B Klasy</button>
-                </div>
-                <div class="sub-nav grp-okr">
-                    <button class="sub-tab active" onclick="filterTransfers('all',this)">Wszystkie</button>
-                    <button class="sub-tab" onclick="filterTransfers('iv_liga',this)">IV Liga</button>
-                    <button class="sub-tab" onclick="filterTransfers('okr_jaroslaw',this)">Okr. Jarosław</button>
-                    <button class="sub-tab" onclick="filterTransfers('okr_krosno',this)">Okr. Krosno</button>
-                    <button class="sub-tab" onclick="filterTransfers('okr_rzeszow',this)">Okr. Rzeszów</button>
-                    <button class="sub-tab" onclick="filterTransfers('okr_debica',this)">Okr. Dębica</button>
-                    <button class="sub-tab" onclick="filterTransfers('okr_stalowa',this)">Okr. Stalowa Wola</button>
-                </div>
-                <div class="sub-nav grp-a" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="filterTransfers('a_przeworsk',this)">A Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_jaroslaw',this)">A Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_rzeszow',this)">A Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_debica',this)">A Klasa Dębica</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_krosno_1',this)">A Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_krosno_2',this)">A Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_krosno_3',this)">A Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_lancut',this)">A Klasa Łańcut</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_mielec',this)">A Klasa Mielec</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_stalowa_1',this)">A Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="filterTransfers('a_stalowa_2',this)">A Klasa Stalowa Wola II</button>
-                </div>
-                <div class="sub-nav grp-b" style="display:none; flex-wrap:wrap;">
-                    <button class="sub-tab" onclick="filterTransfers('b_przeworsk',this)">B Klasa Przeworsk</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_jaroslaw',this)">B Klasa Jarosław</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_rzeszow',this)">B Klasa Rzeszów</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_debica_1',this)">B Klasa Dębica I</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_debica_2',this)">B Klasa Dębica II</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_krosno_1',this)">B Klasa Krosno I</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_krosno_2',this)">B Klasa Krosno II</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_krosno_3',this)">B Klasa Krosno III</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_krosno_4',this)">B Klasa Krosno IV</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_krosno_5',this)">B Klasa Krosno V</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_lancut_1',this)">B Klasa Łańcut I</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_lancut_2',this)">B Klasa Łańcut II</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_mielec_1',this)">B Klasa Mielec I</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_mielec_2',this)">B Klasa Mielec II</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_kolbuszowa',this)">B Klasa Kolbuszowa</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_stalowa_1',this)">B Klasa Stalowa Wola I</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_stalowa_2',this)">B Klasa Stalowa Wola II</button>
-                    <button class="sub-tab" onclick="filterTransfers('b_stalowa_3',this)">B Klasa Stalowa Wola III</button>
-                </div>
-            </div>
-            <h2 style="margin-bottom:2rem;text-transform:uppercase;letter-spacing:1.2px;font-size:0.82rem;color:var(--muted);" class="anim">Rynek Transferowy</h2>
-            <div id="transfers-grid" class="grid anim d1"></div>
         </section>
 
         <section id="streams" class="section">
@@ -670,7 +536,6 @@
                             <button class="btn-sm" onclick="showAT('ma')" id="at-ma" style="background:var(--green-glow);color:var(--green);">Mecze</button>
                             <button class="btn-sm" onclick="showAT('ta')" id="at-ta">Tabela</button>
                             <button class="btn-sm" onclick="showAT('st')" id="at-st">Statystyki</button>
-                            <button class="btn-sm" onclick="showAT('tr')" id="at-tr">Transfery</button>
                             <button class="btn-sm" onclick="showAT('za')" id="at-za">Strefy</button>
                             <button class="btn-sm" onclick="showAT('po')" id="at-po">Posty</button>
                             <button class="btn-sm" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button>
@@ -923,63 +788,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                         <div id="admin-slist" class="grid"></div>
                     </div>
 
-                    <div id="tr" style="display:none;">
-                        <div class="card" style="margin-bottom:2rem;">
-                            <h3 style="font-size:0.75rem;color:var(--green);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:1.2px;">Dodaj / Edytuj Transfer</h3>
-                            <input type="hidden" id="tr-id">
-                            <input type="hidden" id="tr-db">
-                            <div class="form-grid">
-                                <input type="text" id="tr-player" placeholder="Imię i nazwisko zawodnika">
-                                <select id="tr-league">
-                                    <option value="iv_liga">IV Liga</option>
-                                    <option value="okr_jaroslaw">Okr. Jarosław</option>
-                                    <option value="okr_krosno">Okr. Krosno</option>
-                                    <option value="okr_rzeszow">Okr. Rzeszów</option>
-                                    <option value="okr_debica">Okr. Dębica</option>
-                                    <option value="okr_stalowa">Okr. Stalowa Wola</option>
-                                    <option value="a_przeworsk">A Klasa Przeworsk</option>
-                                    <option value="b_przeworsk">B Klasa Przeworsk</option>
-                                    <option value="a_jaroslaw">A Klasa Jarosław</option>
-                                    <option value="b_jaroslaw">B Klasa Jarosław</option>
-                                    <option value="a_rzeszow">A Klasa Rzeszów</option>
-                                    <option value="b_rzeszow">B Klasa Rzeszów</option>
-                                    <option value="a_debica">A Klasa Dębica</option>
-                                    <option value="a_krosno_1">A Klasa Krosno I</option>
-                                    <option value="a_krosno_2">A Klasa Krosno II</option>
-                                    <option value="a_krosno_3">A Klasa Krosno III</option>
-                                    <option value="a_lancut">A Klasa Łańcut</option>
-                                    <option value="a_mielec">A Klasa Mielec</option>
-                                    <option value="a_stalowa_1">A Klasa Stalowa Wola I</option>
-                                    <option value="a_stalowa_2">A Klasa Stalowa Wola II</option>
-                                    <option value="b_debica_1">B Klasa Dębica I</option>
-                                    <option value="b_debica_2">B Klasa Dębica II</option>
-                                    <option value="b_krosno_1">B Klasa Krosno I</option>
-                                    <option value="b_krosno_2">B Klasa Krosno II</option>
-                                    <option value="b_krosno_3">B Klasa Krosno III</option>
-                                    <option value="b_krosno_4">B Klasa Krosno IV</option>
-                                    <option value="b_krosno_5">B Klasa Krosno V</option>
-                                    <option value="b_lancut_1">B Klasa Łańcut I</option>
-                                    <option value="b_lancut_2">B Klasa Łańcut II</option>
-                                    <option value="b_mielec_1">B Klasa Mielec I</option>
-                                    <option value="b_mielec_2">B Klasa Mielec II</option>
-                                    <option value="b_kolbuszowa">B Klasa Kolbuszowa</option>
-                                    <option value="b_stalowa_1">B Klasa Stalowa Wola I</option>
-                                    <option value="b_stalowa_2">B Klasa Stalowa Wola II</option>
-                                    <option value="b_stalowa_3">B Klasa Stalowa Wola III</option>
-                                </select>
-                            </div>
-                            <div class="form-grid-3">
-                                <input type="text" id="tr-from" placeholder="Klub oddający">
-                                <input type="text" id="tr-to" placeholder="Klub pozyskujący">
-                                <input type="text" id="tr-fee" placeholder="Kwota / Opis (Opcjonalnie)">
-                            </div>
-                            <button class="btn" onclick="saveTransfer()">Zapisz transfer</button>
-                            <button class="btn-sm" onclick="clearTrF()" style="width:100%;margin-top:10px;border:1px solid var(--border);">Wyczyść</button>
-                        </div>
-                        <h3 style="font-size:0.75rem;color:var(--muted);margin-bottom:1.1rem;text-transform:uppercase;letter-spacing:1.2px;">Historia transferów</h3>
-                        <div id="admin-trlist" class="grid"></div>
-                    </div>
-
                     <div id="za" style="display:none;">
                         <div class="card" style="margin-bottom:2rem;">
                             <h3 style="font-size:0.75rem;color:var(--green);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:1.2px;">Strefy lig</h3>
@@ -1017,7 +825,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                                 <select id="p-label">
                                     <option value="Aktualności">Aktualności</option><option value="IV Liga">IV Liga</option>
                                     <option value="Klasa Okręgowa">Klasa Okręgowa</option><option value="A Klasa">A Klasa</option>
-                                    <option value="B Klasa">B Klasa</option><option value="Transfery">Transfery</option>
+                                    <option value="B Klasa">B Klasa</option>
                                     <option value="Wywiad">Wywiad</option><option value="Relacja">Relacja</option>
                                 </select>
                             </div>
@@ -1053,7 +861,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 <a href="#" onclick="go('home')">Strona główna</a>
                 <a href="#" onclick="go('matches')">Rozgrywki</a>
                 <a href="#" onclick="go('table')">Tabela</a>
-                <a href="#" onclick="go('transfers')">Transfery</a>
             </div>
             <div class="footer-col">
                 <h4>Ligi</h4>
@@ -1143,17 +950,54 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 renderHalowaSeasonNav();renderHalowaAdminSeasons();populateBulkLeagueSelectors();
             }catch(e){console.warn('Nie udało się wczytać sezonów/grup Ligi Halowej Tryńcza:',e);}
         }
+        function halowaEscape(value){
+            return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
         function renderHalowaSeasonNav(){
             ['matches','table','stats'].forEach(section=>{
-                const root=document.querySelector(`#${section}-sub .grp-okr`);if(!root)return;
+                const root=document.querySelector(`#${section}-sub .grp-halowa`);if(!root)return;
                 let nav=document.getElementById(`halowa-nav-${section}`);
-                if(!nav){nav=document.createElement('div');nav.id=`halowa-nav-${section}`;nav.className='sub-nav';nav.style.marginTop='10px';root.parentNode.insertBefore(nav,root.nextSibling);}
-                const seasonButtons=halowaSeasons.map(x=>`<button class="sub-tab" onclick="selectHalowaSeason('${section}','${x.leagueKey}',this)">${String(x.name).replace(/</g,'&lt;')}</button>`).join('');
-                const groupButtons=halowaGroups.map(g=>`<button class="sub-tab halowa-group-tab" onclick="selectHalowaSeason('${section}','${g.leagueKey}',this)">${String(g.seasonName||'Sezon').replace(/</g,'&lt;')} — ${String(g.name).replace(/</g,'&lt;')}</button>`).join('');
-                nav.innerHTML=halowaSeasons.length?`<span style="align-self:center;padding:0 10px;color:var(--gold);font-size:.68rem;font-weight:800;white-space:nowrap;">LIGA HALOWA TRYŃCZA</span>${seasonButtons}${groupButtons}`:`<span style="padding:8px 10px;color:var(--muted);font-size:.75rem;">Liga Halowa Tryńcza — sezony zostaną dodane przez panel redakcji.</span>`;
+                if(!nav){nav=document.createElement('div');nav.id=`halowa-nav-${section}`;nav.className='halowa-switcher';root.appendChild(nav);}
+                if(!halowaSeasons.length){
+                    nav.innerHTML='<span class="halowa-switcher-title"><i class="fa-solid fa-futbol"></i> Liga Halowa Tryńcza</span><span class="halowa-switcher-empty">Sezony pojawią się tutaj po dodaniu ich w panelu redakcji.</span>';
+                    return;
+                }
+                const activeGroup=halowaGroups.find(g=>g.leagueKey===activeHalowaSeason);
+                const selectedSeasonKey=activeGroup?activeGroup.seasonKey:(halowaSeasons.some(x=>x.leagueKey===activeHalowaSeason)?activeHalowaSeason:'');
+                const groupsForSeason=halowaGroups.filter(g=>g.seasonKey===selectedSeasonKey);
+                const seasonOptions='<option value="">Wybierz sezon</option>'+halowaSeasons.map(x=>`<option value="${halowaEscape(x.leagueKey)}" ${x.leagueKey===selectedSeasonKey?'selected':''}>${halowaEscape(x.name)}</option>`).join('');
+                const groupOptions=selectedSeasonKey
+                    ? `<option value="${halowaEscape(selectedSeasonKey)}" ${activeHalowaSeason===selectedSeasonKey?'selected':''}>Cały sezon</option>`+groupsForSeason.map(g=>`<option value="${halowaEscape(g.leagueKey)}" ${g.leagueKey===activeHalowaSeason?'selected':''}>${halowaEscape(g.name)}</option>`).join('')
+                    : '<option value="">Najpierw wybierz sezon</option>';
+                nav.innerHTML=`
+                    <span class="halowa-switcher-title"><i class="fa-solid fa-futbol"></i> Liga Halowa</span>
+                    <label class="halowa-switcher-field"><span>Sezon</span><select class="halowa-switcher-select" aria-label="Wybierz sezon Ligi Halowej Tryńcza" onchange="changeHalowaSeason('${section}',this.value)">${seasonOptions}</select></label>
+                    <label class="halowa-switcher-field"><span>Grupa</span><select class="halowa-switcher-select" aria-label="Wybierz grupę Ligi Halowej Tryńcza" onchange="changeHalowaGroup('${section}',this.value)" ${selectedSeasonKey?'':'disabled'}>${groupOptions}</select></label>`;
             });
         }
-        function selectHalowaSeason(section,league,btn){document.querySelectorAll(`#${section}-sub .sub-tab`).forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeHalowaSeason=league;if(section==='matches'){curFilter=league;applyFilter();}if(section==='table')loadTable(league);if(section==='stats')loadStats(league);}
+        function runHalowaLeague(section,league){
+            if(!league)return;
+            if(section==='matches'){curFilter=league;applyFilter();}
+            if(section==='table')loadTable(league);
+            if(section==='stats')loadStats(league);
+        }
+        function changeHalowaSeason(section,seasonKey){
+            activeHalowaSeason=seasonKey||'';
+            renderHalowaSeasonNav();
+            runHalowaLeague(section,activeHalowaSeason);
+        }
+        function changeHalowaGroup(section,leagueKey){
+            if(!leagueKey)return;
+            activeHalowaSeason=leagueKey;
+            renderHalowaSeasonNav();
+            runHalowaLeague(section,activeHalowaSeason);
+        }
+        /* Zachowanie zgodności ze starszymi odwołaniami do funkcji wyboru ligi. */
+        function selectHalowaSeason(section,league){
+            activeHalowaSeason=league||'';
+            renderHalowaSeasonNav();
+            runHalowaLeague(section,activeHalowaSeason);
+        }
         async function createHalowaSeason(){
             if(!user)return;const input=document.getElementById('halowa-season-name');const name=(input.value||'').trim();if(!name){alert('Wpisz nazwę sezonu, np. 2026/2027.');return;}
             const key=`${HALOWA_BASE}__${halowaSlug(name)}`;if(halowaSeasons.some(x=>x.leagueKey===key)){alert('Taki sezon już istnieje.');return;}
@@ -1203,18 +1047,28 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(!wrap) return;
             wrap.querySelectorAll('.grp-tab').forEach(b => b.classList.remove('active'));
             if(btn) btn.classList.add('active');
-            
-            wrap.querySelectorAll('.grp-okr, .grp-a, .grp-b').forEach(el => el.style.display = 'none');
+            wrap.querySelectorAll('.grp-okr, .grp-a, .grp-b, .grp-halowa').forEach(el => el.style.display = 'none');
             const target = wrap.querySelector('.grp-' + grp);
-            if(target) {
-                target.style.display = 'flex';
-                const firstSubTab = target.querySelector('.sub-tab');
-                if(firstSubTab) firstSubTab.click();
+            if(!target) return;
+            target.style.display = grp === 'halowa' ? 'block' : 'flex';
+            if(grp === 'halowa') {
+                if(!activeHalowaSeason && halowaSeasons.length) activeHalowaSeason = halowaSeasons[0].leagueKey;
+                renderHalowaSeasonNav();
+                if(activeHalowaSeason) runHalowaLeague(sectionId, activeHalowaSeason);
+                return;
             }
+            const picker = target.querySelector('.league-picker-select');
+            if(picker) runSelectedLeague(sectionId, picker.value);
+        }
+        function runSelectedLeague(sectionId, league) {
+            if(!league) return;
+            if(sectionId === 'matches') filterM(league, null);
+            else if(sectionId === 'table') loadTable(league);
+            else if(sectionId === 'stats') loadStats(league);
         }
 
         const sectionLoaded = {
-            home:false, matches:false, table:false, stats:false, transfers:false, posts:false, articles:false
+            home:false, matches:false, table:false, stats:false, posts:false, articles:false
         };
 
         function go(id){
@@ -1225,9 +1079,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(!section) return;
             section.classList.add('active');
 
-            const map=['home','matches','table','stats','transfers','streams','posts','articles','contact','admin'];
-            const idx=map.indexOf(id);
-            if(idx>=0&&idx<9) document.querySelectorAll('.tab')[idx].classList.add('active');
+            const activeTab=[...document.querySelectorAll('.tab')].find(b=>b.getAttribute('onclick')===`go('${id}')`);
+            if(activeTab) activeTab.classList.add('active');
 
             section.querySelectorAll('.anim').forEach(el=>{
                 el.style.animation='none';
@@ -1252,10 +1105,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(id==='stats' && !sectionLoaded.stats){
                 sectionLoaded.stats=true;
                 loadStats('iv_liga');
-            }
-            if(id==='transfers' && !sectionLoaded.transfers){
-                sectionLoaded.transfers=true;
-                loadTransfers();
             }
             if(id==='posts' && !sectionLoaded.posts){
                 sectionLoaded.posts=true;
@@ -1471,8 +1320,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
 
         function filterM(league,btn){
             curFilter=league;
-            document.querySelectorAll('#matches-sub .sub-tab').forEach(b=>b.classList.remove('active'));
-            btn.classList.add('active');
+            if(btn){document.querySelectorAll('#matches-sub .sub-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
             applyFilter();
         }
 
@@ -1978,7 +1826,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 await loadHalowaSeasons();
                 populateBulkLeagueSelectors();
                 renderHalowaAdminSeasons();
-                loadAdminM(); loadAdminT(); loadAdminZ(); loadAdminP(); loadAdminTr(); loadAdminS();
+                loadAdminM(); loadAdminT(); loadAdminZ(); loadAdminP(); loadAdminS();
             }else{
                 user=null;
                 document.getElementById('login-panel').style.display='block';
@@ -1992,7 +1840,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         function logout(){auth.signOut();go('home');}
 
         function showAT(tab){
-            ['ma','ta','st','za','po','tr','se'].forEach(t=>{
+            ['ma','ta','st','za','po','se'].forEach(t=>{
                 document.getElementById(t).style.display=(t===tab)?'block':'none';
                 const b=document.getElementById('at-'+t);
                 b.style.background=(t===tab)?'var(--green-glow)':'transparent';
@@ -2001,7 +1849,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         function populateBulkLeagueSelectors(){
-            const ids=['mb-league','mbr-league','mbru-league','tb-league','m-league','t-league','z-league','s-league','tr-league'];
+            const ids=['mb-league','mbr-league','mbru-league','tb-league','m-league','t-league','z-league','s-league'];
             ids.forEach(id=>{
                 const el=document.getElementById(id);
                 if(!el) return;
@@ -2813,13 +2661,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const preload=()=>{
                 sectionLoaded.table=true;
                 sectionLoaded.stats=true;
-                sectionLoaded.transfers=true;
                 sectionLoaded.posts=true;
 
                 Promise.allSettled([
                     loadTable('iv_liga'),
                     loadStats('iv_liga'),
-                    loadTransfers(),
                     loadPosts()
                 ]);
             };

@@ -228,7 +228,7 @@
         .live-player-topline{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
         .live-player-topline strong{flex:1;font-size:.92rem;}
         .live-video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#02050a;border-radius:13px;overflow:hidden;}
-        .live-video-frame video{width:100%;height:100%;object-fit:contain;background:#02050a;}
+        .live-video-frame video,.live-video-frame iframe{width:100%;height:100%;display:block;border:0;object-fit:contain;background:#02050a;}
         .live-player-panel .live-muted{margin-top:9px;}
         .live-admin-card{padding:20px;margin-bottom:14px;}
         .live-admin-card h3{font-size:1.03rem;}
@@ -267,6 +267,7 @@
             .live-admin-card{padding:15px;}
             .live-copy-row{align-items:stretch;}
             .live-copy-row input{font-size:.64rem;}
+            #live-vdo-push-input{font-size:.78rem;}
             .live-section-title h2{font-size:1rem;}
         }
 
@@ -591,14 +592,14 @@
             </div>
             <div id="live-player-panel" class="card live-player-panel" style="display:none;">
                 <div class="live-player-topline"><span class="live-dot"></span><strong id="live-player-title">Transmisja LIVE</strong><button class="btn-sm" onclick="stopLivePlayback()"><i class="fa-solid fa-xmark"></i> Zamknij</button></div>
-                <div class="live-video-frame"><video id="live-viewer-video" playsinline controls autoplay></video></div>
-                <p id="live-player-status" class="live-muted">Łączenie z transmisją…</p>
+                <div class="live-video-frame"><iframe id="live-viewer-frame" title="Transmisja na żywo Strefy Gola" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe></div>
+                <p id="live-player-status" class="live-muted">Jeśli obraz się nie pojawia, sprawdź, czy nadawca uruchomił link PUSH. Dźwięk może wymagać kliknięcia odtwarzacza.</p>
             </div>
             <div class="live-section-title"><div><span class="news-kicker">AKTUALNIE</span><h2>Aktywne <span>transmisje</span></h2></div><button class="btn-sm" onclick="loadLiveStreams(true)"><i class="fa-solid fa-rotate"></i> Odśwież</button></div>
             <div id="live-streams-grid" class="live-streams-grid">
                 <div class="card live-empty"><i class="fa-solid fa-tower-broadcast"></i><strong>Ładowanie transmisji…</strong><span>Sprawdzamy, czy trwa relacja na żywo.</span></div>
             </div>
-            <div class="live-viewer-note"><i class="fa-solid fa-circle-info"></i><span>Transmisja rozpocznie się tutaj po uruchomieniu jej przez redakcję Strefy Gola.</span></div>
+            <div class="live-viewer-note"><i class="fa-solid fa-circle-info"></i><span>Transmisje są odtwarzane bezpośrednio przez VDO.Ninja. Dźwięk może wymagać kliknięcia przycisku odtwarzania ze względu na ustawienia przeglądarki.</span></div>
         </section>
         
         <section id="posts" class="section">
@@ -686,43 +687,22 @@
                     <div id="li" style="display:none;">
                         <div class="card live-admin-card" style="margin-bottom:1.2rem;">
                             <div class="league-label"><i class="fa-solid fa-tower-broadcast"></i> Centrum transmisji Strefy Gola</div>
-                            <h3 style="margin-bottom:8px;">Uruchom nową transmisję</h3>
-                            <p class="live-muted" style="margin-bottom:14px;">Wybierz źródło obrazu. Każda transmisja dostaje osobny, zabezpieczony klucz nadawania.</p>
-                            <label class="live-form-label" for="live-title">Nazwa transmisji</label>
-                            <input id="live-title" type="text" placeholder="Np. IV Liga: Orzeł – JKS">
-                            <label class="live-form-label" for="live-match">Mecz / dodatkowy opis</label>
-                            <input id="live-match" type="text" placeholder="Np. Orzeł Przeworsk – JKS Jarosław">
-                            <div class="live-mode-grid">
-                                <button class="live-mode-card" onclick="createLiveAdmin('phone')"><i class="fa-solid fa-mobile-screen-button"></i><strong>Nadaj z telefonu</strong><span>Kamera i mikrofon prosto ze strony</span></button>
-                                <button class="live-mode-card" onclick="createLiveAdmin('obs')"><i class="fa-solid fa-desktop"></i><strong>OBS Studio</strong><span>Komputer, grafiki i kamera telefonu</span></button>
-                            </div>
-                            <p id="live-admin-feedback" class="live-feedback" aria-live="polite">Najpierw skonfiguruj adres API Worker zgodnie z instrukcją wdrożenia.</p>
+                            <h3 style="margin-bottom:8px;">Dodaj transmisję z VDO.Ninja</h3>
+                            <p class="live-muted" style="margin-bottom:14px;">Wystarczy wkleić link PUSH z telefonu lub komputera. Strona sama przygotuje link VIEW dla widzów.</p>
+                            <label class="live-form-label" for="live-vdo-push-input">Wklej link PUSH z VDO.Ninja</label>
+                            <input id="live-vdo-push-input" type="url" inputmode="url" autocomplete="url" placeholder="https://vdo.ninja/?push=jSDgNC3">
+                            <p class="live-muted" style="margin:7px 0 12px;">To wszystko — nazwa transmisji zostanie utworzona automatycznie.</p>
+                            <button class="btn" style="margin-top:5px;" onclick="publishVdoLive()"><i class="fa-solid fa-tower-broadcast"></i> Opublikuj transmisję</button>
+                            <p id="live-admin-feedback" class="live-feedback" aria-live="polite">Wklej link PUSH, a następnie opublikuj transmisję.</p>
                         </div>
                         <div id="live-broadcast-box" class="card live-admin-card" style="display:none;margin-bottom:1.2rem;">
-                            <div class="live-admin-heading"><div><span class="news-kicker">PANEL NADAWCY</span><h3 id="live-broadcast-heading">Przygotowanie transmisji</h3></div><span id="live-admin-state" class="live-state-pill">OCZEKUJE</span></div>
-                            <div id="live-phone-controls" style="display:none;">
-                                <div class="live-video-frame live-preview-frame"><video id="live-broadcast-preview" autoplay muted playsinline></video></div>
-                                <p class="live-muted">Podgląd jest wyciszony tylko na tym urządzeniu. Dźwięk mikrofonu trafia do transmisji.</p>
-                                <button class="btn live-stop-btn" onclick="endAdminLive()"><i class="fa-solid fa-stop"></i> Zakończ transmisję</button>
+                            <div class="live-admin-heading"><div><span class="news-kicker">PANEL NADAWCY</span><h3 id="live-broadcast-heading">Transmisja przygotowana</h3></div><span id="live-admin-state" class="live-state-pill">OPUBLIKOWANA</span></div>
+                            <p class="live-muted">Transmisja jest widoczna w zakładce Transmisje LIVE. Uruchom kamerę przez link PUSH, jeżeli jeszcze tego nie zrobiłeś.</p>
+                            <div class="live-admin-actions">
+                                <button class="btn-sm live-check-btn" onclick="openLivePublisher()"><i class="fa-solid fa-video"></i> Otwórz link PUSH</button>
+                                <button class="btn-sm live-end-outline" onclick="endAdminLive()"><i class="fa-solid fa-stop"></i> Zakończ transmisję</button>
                             </div>
-                            <div id="live-obs-controls" style="display:none;">
-                                <div class="live-instructions">
-                                    <strong>1. Ustaw OBS Studio (wersja 31 lub nowsza)</strong>
-                                    <span>Ustawienia → Transmisja → Usługa: <b>WHIP</b>. W polu Serwer wklej cały adres poniżej. Pole Bearer Token zostaw puste.</span>
-                                    <label class="live-form-label" for="live-whip-url">Adres WHIP – traktuj jak hasło</label>
-                                    <div class="live-copy-row"><input id="live-whip-url" readonly><button class="btn-sm" onclick="copyLiveField('live-whip-url')"><i class="fa-solid fa-copy"></i> Kopiuj</button></div>
-                                    <strong>2. Telefon jako kamera w OBS (opcjonalnie)</strong>
-                                    <span>Otwórz link PUSH w telefonie. W OBS dodaj źródło „Przeglądarka” i wklej link VIEW.</span>
-                                    <label class="live-form-label" for="live-vdo-push">Link do telefonu (PUSH)</label>
-                                    <div class="live-copy-row"><input id="live-vdo-push" readonly><button class="btn-sm" onclick="copyLiveField('live-vdo-push')">Kopiuj</button></div>
-                                    <label class="live-form-label" for="live-vdo-view">Link kamery do OBS (VIEW)</label>
-                                    <div class="live-copy-row"><input id="live-vdo-view" readonly><button class="btn-sm" onclick="copyLiveField('live-vdo-view')">Kopiuj</button></div>
-                                    <strong>3. Uruchom transmisję w OBS</strong>
-                                    <span>Po kliknięciu „Rozpocznij transmisję” sprawdź połączenie poniżej. Kiedy Cloudflare wykryje sygnał, relacja pojawi się publicznie.</span>
-                                </div>
-                                <div class="live-admin-actions"><button class="btn-sm live-check-btn" onclick="checkAdminLiveStatus()"><i class="fa-solid fa-signal"></i> Sprawdź połączenie</button><button class="btn-sm live-end-outline" onclick="endAdminLive()"><i class="fa-solid fa-stop"></i> Zakończ</button></div>
-                            </div>
-                            <div id="live-broadcast-error" class="live-feedback" aria-live="polite"></div>
+                            <p id="live-broadcast-error" class="live-feedback" aria-live="polite"></p>
                         </div>
                         <div class="card live-admin-card">
                             <div class="live-admin-heading"><div><span class="news-kicker">ARCHIWUM OPERACYJNE</span><h3>Ostatnie transmisje</h3></div><button class="btn-sm" onclick="loadAdminLiveHistory()"><i class="fa-solid fa-rotate"></i></button></div>
@@ -1061,8 +1041,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         
         const db = window.db;
         const auth = window.auth;
-        // Po wdrożeniu Cloudflare Workera wpisz tu jego adres, np. https://strefa-gola-live-api.twoj-nick.workers.dev
-        const LIVE_API_BASE = 'https://YOUR-WORKER.workers.dev';
+        // Transmisje LIVE korzystają bezpośrednio z linków VDO.Ninja — bez Cloudflare Workera.
 
         if(!db || !auth) {
             console.error("Firebase nie załadowało się poprawnie z pliku firebase-config.js");
@@ -2056,31 +2035,34 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             });
         }
 
-        // ====================== STREFA GOLA • TRANSMISJE LIVE ======================
+        // ====================== STREFA GOLA • TRANSMISJE LIVE (VDO.NINJA) ======================
         let liveStreamsUnsubscribe = null;
         let liveStreamsCache = [];
         let livePlayback = null;
         let liveAdminCurrent = null;
-        let liveAdminPollTimer = null;
-        let liveDirectBroadcast = null;
 
         function liveEscape(value){
             return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
         }
-        function liveApiConfigured(){
-            return LIVE_API_BASE && !LIVE_API_BASE.includes('YOUR-WORKER');
-        }
-        async function liveApiRequest(path, options={}){
-            if(!liveApiConfigured()) throw new Error('Najpierw wpisz adres Cloudflare Workera w stałej LIVE_API_BASE w pliku HTML.');
-            if(!user) throw new Error('Zaloguj się do panelu redakcji.');
-            const token=await user.getIdToken();
-            const headers={...(options.headers||{}),'Authorization':`Bearer ${token}`};
-            if(options.body && !headers['Content-Type']) headers['Content-Type']='application/json';
-            const response=await fetch(`${LIVE_API_BASE.replace(/\/$/,'')}${path}`,{...options,headers});
-            const type=response.headers.get('content-type')||'';
-            const data=type.includes('application/json')?await response.json():{message:await response.text()};
-            if(!response.ok) throw new Error(data.error||data.message||`Błąd API (${response.status})`);
-            return data;
+        function parseVdoPushUrl(raw){
+            let url;
+            try{url=new URL(String(raw||'').trim());}catch(e){throw new Error('Wklej prawidłowy link VDO.Ninja.');}
+            const host=url.hostname.toLowerCase();
+            if(url.protocol!=='https:' || !['vdo.ninja','www.vdo.ninja'].includes(host)){
+                throw new Error('Link musi zaczynać się od https://vdo.ninja/');
+            }
+            const streamId=url.searchParams.get('push');
+            if(!streamId){throw new Error('To nie jest link PUSH. W linku musi znajdować się parametr ?push=...');}
+            if(streamId.length>64 || !/^[a-zA-Z0-9_-]+$/.test(streamId)){
+                throw new Error('Identyfikator transmisji w linku PUSH jest nieprawidłowy.');
+            }
+            if(url.searchParams.has('audience')){
+                throw new Error('Ten link zawiera zabezpieczenie audience. Wklej zwykły link PUSH bez parametru audience.');
+            }
+            const viewer=new URL('https://vdo.ninja/');
+            viewer.searchParams.set('view',streamId);
+            viewer.searchParams.set('cleanoutput','');
+            return {pushUrl:url.toString(),viewerUrl:viewer.toString(),streamId};
         }
         function renderLiveStreams(){
             const root=document.getElementById('live-streams-grid');if(!root)return;
@@ -2102,7 +2084,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(liveStreamsUnsubscribe){liveStreamsUnsubscribe();liveStreamsUnsubscribe=null;}
             try{
                 liveStreamsUnsubscribe=window.db.collection('liveStreams').where('status','==','live').onSnapshot(snapshot=>{
-                    liveStreamsCache=snapshot.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>{
+                    liveStreamsCache=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.platform==='vdo.ninja').sort((a,b)=>{
                         const at=a.startedAt?.toMillis?a.startedAt.toMillis():0;
                         const bt=b.startedAt?.toMillis?b.startedAt.toMillis():0;
                         return bt-at;
@@ -2122,186 +2104,82 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const stream=liveStreamsCache.find(s=>s.id===docId);if(!stream || !stream.playbackUrl)return;
             await stopLivePlayback();
             const panel=document.getElementById('live-player-panel');
-            const video=document.getElementById('live-viewer-video');
+            const frame=document.getElementById('live-viewer-frame');
             const status=document.getElementById('live-player-status');
             document.getElementById('live-player-title').textContent=stream.title||'Transmisja LIVE';
-            panel.style.display='block';status.textContent='Łączenie z transmisją…';
+            panel.style.display='block';status.textContent='Ładowanie transmisji VDO.Ninja…';
             panel.scrollIntoView({behavior:'smooth',block:'start'});
-            try{
-                const pc=new RTCPeerConnection();
-                const media=new MediaStream();
-                pc.addTransceiver('video',{direction:'recvonly'});
-                pc.addTransceiver('audio',{direction:'recvonly'});
-                pc.ontrack=event=>{if(event.track && !media.getTracks().some(t=>t.id===event.track.id))media.addTrack(event.track);};
-                pc.onconnectionstatechange=()=>{
-                    if(status && livePlayback?.pc===pc){
-                        status.textContent=pc.connectionState==='connected'?'Połączono. Miłego oglądania!':`Stan połączenia: ${pc.connectionState}`;
-                    }
-                };
-                video.srcObject=media;
-                const offer=await pc.createOffer();
-                await pc.setLocalDescription(offer);
-                const response=await fetch(stream.playbackUrl,{method:'POST',headers:{'Content-Type':'application/sdp'},body:offer.sdp});
-                if(!response.ok)throw new Error(`Odtwarzacz nie połączył się z serwerem (${response.status}).`);
-                const answer=await response.text();
-                await pc.setRemoteDescription({type:'answer',sdp:answer});
-                const location=response.headers.get('Location');
-                const sessionUrl=location?new URL(location,stream.playbackUrl).toString():null;
-                livePlayback={pc,sessionUrl,video,docId};
-                await video.play().catch(()=>{});
-                status.textContent='Połączono z transmisją.';
-            }catch(e){
-                console.error('Błąd odtwarzania LIVE:',e);
-                status.textContent=e.message||'Nie udało się uruchomić odtwarzacza.';
-                if(livePlayback?.pc)await stopLivePlayback();
-                video.srcObject=null;
-            }
+            livePlayback={docId,frame};
+            frame.src=stream.playbackUrl;
+            status.textContent='Połączono z odtwarzaczem VDO.Ninja. Jeśli transmisja jeszcze nie ruszyła, poczekaj na uruchomienie kamery przez nadawcę.';
         }
         async function stopLivePlayback(){
-            const current=livePlayback;
-            if(!current){const p=document.getElementById('live-player-panel');if(p)p.style.display='none';return;}
-            livePlayback=null;
-            try{if(current.sessionUrl)await fetch(current.sessionUrl,{method:'DELETE'});}catch(e){console.warn('Nie udało się zamknąć sesji odtwarzacza:',e);}
-            try{current.pc.close();}catch(e){}
-            if(current.video){current.video.pause();current.video.srcObject=null;}
+            const current=livePlayback;livePlayback=null;
+            const frame=current?.frame||document.getElementById('live-viewer-frame');
+            if(frame)frame.src='about:blank';
             const panel=document.getElementById('live-player-panel');if(panel)panel.style.display='none';
         }
         function setLiveAdminFeedback(message,isError=false){
             const el=document.getElementById('live-admin-feedback');if(!el)return;
             el.textContent=message;el.style.color=isError?'#ff7777':'var(--muted)';
         }
-        function stopLiveAdminPolling(){if(liveAdminPollTimer){clearInterval(liveAdminPollTimer);liveAdminPollTimer=null;}}
-        async function createLiveAdmin(mode){
+        async function publishVdoLive(){
             if(!user){setLiveAdminFeedback('Zaloguj się do panelu redakcji.',true);return;}
-            const title=(document.getElementById('live-title').value||'').trim();
-            const match=(document.getElementById('live-match').value||'').trim();
-            if(!title){setLiveAdminFeedback('Wpisz nazwę transmisji.',true);return;}
-            const feedback=document.getElementById('live-admin-feedback');
-            feedback.textContent='Tworzenie bezpiecznego wejścia transmisji…';feedback.style.color='var(--muted)';
+            const rawLink=(document.getElementById('live-vdo-push-input').value||'').trim();
+            let vdo;
+            try{vdo=parseVdoPushUrl(rawLink);}catch(e){setLiveAdminFeedback(e.message,true);return;}
+            setLiveAdminFeedback('Publikowanie transmisji…');
             try{
-                const created=await liveApiRequest('/api/live/create',{method:'POST',body:JSON.stringify({title,match})});
-                if(!created.uid||!created.whipUrl||!created.whepUrl)throw new Error('Cloudflare nie zwrócił kompletu danych transmisji.');
                 const docRef=window.db.collection('liveStreams').doc();
-                const room=`StrefaGola-${docRef.id.slice(0,10)}`;
-                const data={title,match,streamId:created.uid,playbackUrl:created.whepUrl,status:'pending',mode,createdBy:user.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp(),startedAt:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-                await docRef.set(data);
-                liveAdminCurrent={docId:docRef.id,uid:created.uid,whipUrl:created.whipUrl,whepUrl:created.whepUrl,mode,title,match,room,wasLive:false};
+                const title='Transmisja LIVE';
+                const match=`Kanał ${vdo.streamId}`;
+                await docRef.set({
+                    title,match,platform:'vdo.ninja',streamId:vdo.streamId,
+                    playbackUrl:vdo.viewerUrl,status:'live',mode:'vdo-link',
+                    createdBy:user.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+                    startedAt:firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+                });
+                liveAdminCurrent={docId:docRef.id,pushUrl:vdo.pushUrl,title,match};
                 document.getElementById('live-broadcast-box').style.display='block';
                 document.getElementById('live-broadcast-heading').textContent=title;
-                document.getElementById('live-admin-state').textContent='OCZEKUJE NA SYGNAŁ';
-                document.getElementById('live-broadcast-error').textContent='';
-                document.getElementById('live-phone-controls').style.display=mode==='phone'?'block':'none';
-                document.getElementById('live-obs-controls').style.display=mode==='obs'?'block':'none';
-                if(mode==='obs'){
-                    document.getElementById('live-whip-url').value=created.whipUrl;
-                    document.getElementById('live-vdo-push').value=`https://vdo.ninja/?push=${encodeURIComponent(room)}`;
-                    document.getElementById('live-vdo-view').value=`https://vdo.ninja/?view=${encodeURIComponent(room)}`;
-                    document.getElementById('live-admin-state').textContent='KONFIGURACJA OBS';
-                    feedback.textContent='Wejście transmisji utworzone. Ustaw OBS i kliknij „Sprawdź połączenie”.';
-                    await checkAdminLiveStatus();
-                    stopLiveAdminPolling();
-                    liveAdminPollTimer=setInterval(()=>checkAdminLiveStatus(true),8000);
-                }else{
-                    feedback.textContent='Przygotowuję kamerę i mikrofon telefonu…';
-                    await startPhoneBroadcast(created.whipUrl,docRef);
-                }
+                document.getElementById('live-admin-state').textContent='OPUBLIKOWANA';
+                document.getElementById('live-broadcast-error').textContent='Transmisja jest już widoczna w zakładce Transmisje LIVE. Link PUSH pozostaje prywatny.';
+                document.getElementById('live-vdo-push-input').value='';
+                setLiveAdminFeedback('Gotowe! Dodano transmisję. Teraz uruchom kamerę przyciskiem „Otwórz link PUSH”.');
                 await loadAdminLiveHistory();
             }catch(e){
-                console.error('Błąd tworzenia transmisji:',e);
-                setLiveAdminFeedback(e.message||'Nie udało się utworzyć transmisji. Sprawdź konfigurację Worker i uprawnienia Firestore.',true);
+                console.error('Nie udało się opublikować transmisji VDO.Ninja:',e);
+                setLiveAdminFeedback(e.message||'Nie udało się zapisać transmisji. Sprawdź uprawnienia Firestore dla liveStreams.',true);
             }
         }
-        async function startPhoneBroadcast(whipUrl,docRef){
-            let media=null,pc=null,sessionUrl=null;
-            try{
-                const constraints={video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}};
-                try{media=await navigator.mediaDevices.getUserMedia(constraints);}catch(firstError){media=await navigator.mediaDevices.getUserMedia({video:true,audio:true});}
-                const video=document.getElementById('live-broadcast-preview');video.srcObject=media;await video.play().catch(()=>{});
-                pc=new RTCPeerConnection();
-                media.getTracks().forEach(track=>pc.addTransceiver(track,{direction:'sendonly'}));
-                const offer=await pc.createOffer();await pc.setLocalDescription(offer);
-                const response=await fetch(whipUrl,{method:'POST',headers:{'Content-Type':'application/sdp'},body:offer.sdp});
-                if(!response.ok)throw new Error(`Cloudflare odrzucił transmisję (${response.status}).`);
-                const answer=await response.text();await pc.setRemoteDescription({type:'answer',sdp:answer});
-                const location=response.headers.get('Location');sessionUrl=location?new URL(location,whipUrl).toString():null;
-                liveDirectBroadcast={pc,media,sessionUrl,docId:docRef.id};
-                await docRef.update({status:'live',startedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-                document.getElementById('live-admin-state').textContent='NA ŻYWO';
-                setLiveAdminFeedback('Transmisja z telefonu jest już dostępna w zakładce Transmisje.');
-                document.getElementById('live-broadcast-error').textContent='Nadajesz bezpośrednio z telefonu. Nie zamykaj tej karty, dopóki trwa transmisja.';
-            }catch(e){
-                console.error(e);
-                if(pc)pc.close();if(media)media.getTracks().forEach(t=>t.stop());
-                document.getElementById('live-broadcast-error').textContent=e.message||'Nie udało się uruchomić kamery lub połączenia.';
-                throw e;
-            }
-        }
-        async function checkAdminLiveStatus(silent=false){
-            if(!liveAdminCurrent)return;
-            try{
-                const result=await liveApiRequest(`/api/live/status?uid=${encodeURIComponent(liveAdminCurrent.uid)}`);
-                const state=String(result.status||'unknown');
-                if(result.isLive){
-                    if(!liveAdminCurrent.wasLive){
-                        liveAdminCurrent.wasLive=true;
-                        await window.db.collection('liveStreams').doc(liveAdminCurrent.docId).update({status:'live',startedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-                    }
-                    document.getElementById('live-admin-state').textContent='NA ŻYWO';
-                    document.getElementById('live-broadcast-error').textContent='Cloudflare odbiera sygnał. Transmisja jest widoczna na stronie.';
-                    if(!silent)setLiveAdminFeedback('Połączenie działa. Transmisja jest opublikowana.');
-                }else{
-                    document.getElementById('live-admin-state').textContent=liveAdminCurrent.wasLive?'UTRACONO SYGNAŁ':'OCZEKUJE NA SYGNAŁ';
-                    document.getElementById('live-broadcast-error').textContent=`Status wejścia Cloudflare: ${state}. Po rozpoczęciu nadawania sprawdź ponownie.`;
-                    if(!silent)setLiveAdminFeedback(`Nie wykryto jeszcze sygnału (status: ${state}).`);
-                }
-            }catch(e){
-                if(!silent)setLiveAdminFeedback(e.message||'Nie udało się sprawdzić statusu transmisji.',true);
-            }
+        function openLivePublisher(){
+            if(!liveAdminCurrent?.pushUrl){setLiveAdminFeedback('Najpierw dodaj link PUSH.',true);return;}
+            window.open(liveAdminCurrent.pushUrl,'_blank','noopener,noreferrer');
         }
         async function endAdminLive(){
-            if(!liveAdminCurrent)return;
-            const current=liveAdminCurrent;
-            if(!confirm('Zakończyć tę transmisję?'))return;
-            stopLiveAdminPolling();
-            if(liveDirectBroadcast){
-                const direct=liveDirectBroadcast;liveDirectBroadcast=null;
-                try{if(direct.sessionUrl)await fetch(direct.sessionUrl,{method:'DELETE'});}catch(e){}
-                try{direct.pc.close();}catch(e){}
-                direct.media.getTracks().forEach(t=>t.stop());
-                const preview=document.getElementById('live-broadcast-preview');if(preview)preview.srcObject=null;
-            }
-            try{
-                await liveApiRequest('/api/live/disable',{method:'POST',body:JSON.stringify({uid:current.uid})});
-            }catch(e){
-                console.error('Nie udało się wyłączyć wejścia Cloudflare:',e);
-                document.getElementById('live-admin-state').textContent='BŁĄD ZAKOŃCZENIA';
-                document.getElementById('live-broadcast-error').textContent=e.message||'Nie udało się wyłączyć transmisji po stronie Cloudflare.';
-                setLiveAdminFeedback('Cloudflare nie potwierdził zakończenia. Sprawdź połączenie i spróbuj ponownie.',true);
-                return;
-            }
-            try{
-                await window.db.collection('liveStreams').doc(current.docId).update({status:'ended',endedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-            }catch(e){
-                console.error('Nie udało się zaktualizować Firestore:',e);
-                setLiveAdminFeedback('Wejście Cloudflare zostało wyłączone, ale Firestore nie zaktualizował wpisu. Sprawdź reguły liveStreams.',true);
-            }
-            liveAdminCurrent=null;
-            document.getElementById('live-broadcast-box').style.display='none';
-            if(!document.getElementById('live-admin-feedback').textContent.includes('Wejście Cloudflare')) setLiveAdminFeedback('Transmisja została zakończona.');
-            await loadAdminLiveHistory();
+            if(!liveAdminCurrent){setLiveAdminFeedback('Nie wybrano aktywnej transmisji.',true);return;}
+            await endLiveById(liveAdminCurrent.docId,true);
         }
-        function copyLiveField(id){
-            const input=document.getElementById(id);if(!input)return;
-            const value=input.value||'';
-            if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(()=>setLiveAdminFeedback('Skopiowano do schowka.')).catch(()=>{input.select();document.execCommand('copy');});}
-            else{input.select();document.execCommand('copy');setLiveAdminFeedback('Skopiowano do schowka.');}
+        async function endLiveById(docId,ask=true){
+            if(!user){setLiveAdminFeedback('Zaloguj się do panelu redakcji.',true);return;}
+            if(ask && !confirm('Zakończyć tę transmisję i usunąć ją z listy aktywnych?'))return;
+            try{
+                await window.db.collection('liveStreams').doc(docId).update({status:'ended',endedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+                if(liveAdminCurrent?.docId===docId){liveAdminCurrent=null;document.getElementById('live-broadcast-box').style.display='none';}
+                if(livePlayback?.docId===docId)await stopLivePlayback();
+                setLiveAdminFeedback('Transmisja została zakończona.');
+                await loadAdminLiveHistory();
+            }catch(e){
+                console.error(e);setLiveAdminFeedback(e.message||'Nie udało się zakończyć transmisji. Sprawdź uprawnienia Firestore.',true);
+            }
         }
         async function loadAdminLiveHistory(){
             const root=document.getElementById('admin-live-history');if(!root||!user)return;
             try{
-                const snap=await window.db.collection('liveStreams').orderBy('createdAt','desc').limit(12).get();
+                const snap=await window.db.collection('liveStreams').orderBy('createdAt','desc').limit(15).get();
                 const items=snap.docs.map(d=>({id:d.id,...d.data()}));
-                root.innerHTML=items.length?items.map(s=>`<div class="live-history-item"><div><strong>${liveEscape(s.title||'Transmisja')}</strong><span>${liveEscape(s.match||'')} · ${s.status==='live'?'Na żywo':s.status==='pending'?'Oczekuje':'Zakończona'} · ${liveEscape(s.mode==='phone'?'Telefon':'OBS')}</span></div>${s.status==='live'?'<span class="live-state-pill">LIVE</span>':''}</div>`).join(''):'<p class="live-muted">Nie utworzono jeszcze żadnej transmisji.</p>';
+                root.innerHTML=items.length?items.map(s=>`<div class="live-history-item"><div><strong>${liveEscape(s.title||'Transmisja')}</strong><span>${liveEscape(s.match||'')} · ${s.status==='live'?'Na żywo':s.status==='pending'?'Oczekuje':'Zakończona'} · VDO.Ninja</span></div>${s.status==='live'?`<button class="btn-sm live-end-outline" onclick="endLiveById('${liveEscape(s.id)}')">Zakończ</button>`:'<span style="color:var(--muted);">—</span>'}</div>`).join(''):'<p class="live-muted">Nie dodano jeszcze żadnej transmisji.</p>';
             }catch(e){root.innerHTML='<p class="live-muted">Nie można pobrać historii. Sprawdź reguły kolekcji liveStreams.</p>';}
         }
         // ==================== KONIEC MODUŁU TRANSMISJI LIVE ====================
@@ -3135,11 +3013,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             }
         }
 
-        // Zwolnij kamerę i połączenia WebRTC przy zamykaniu karty.
+        // Zamknij osadzony odtwarzacz i nasłuch Firestore przy zamykaniu karty.
         window.addEventListener('beforeunload',()=>{
-            stopLiveAdminPolling();
-            if(liveDirectBroadcast){liveDirectBroadcast.media.getTracks().forEach(t=>t.stop());liveDirectBroadcast.pc.close();}
-            if(livePlayback)livePlayback.pc.close();
+            const frame=document.getElementById('live-viewer-frame');
+            if(frame)frame.src='about:blank';
+            if(liveStreamsUnsubscribe)liveStreamsUnsubscribe();
         });
 
         // Wymuszone ładowanie już przy wejściu na stronę.

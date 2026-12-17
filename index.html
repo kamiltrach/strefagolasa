@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Strefa Gola - Podkarpacie</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="shortcut icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <meta property="og:site_name" content="Strefa Gola">
+    <meta property="og:title" content="Strefa Gola - Podkarpacie">
+    <meta property="og:description" content="Wyniki, tabele, terminarze i wiadomości piłkarskie z Podkarpacia.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -675,7 +685,15 @@
                             <input id="halowa-season-name" type="text" placeholder="Nazwa sezonu, np. 2026/2027">
                             <button class="btn" onclick="createHalowaSeason()">Utwórz sezon</button>
                         </div>
-                        <h3 style="font-size:.78rem;color:var(--muted);margin:0 0 12px;text-transform:uppercase;">Utworzone sezony</h3><div id="halowa-season-list"></div>
+                        <div class="card" style="margin-bottom:1.5rem;">
+                            <div class="league-label"><i class="fa-solid fa-layer-group"></i> Grupy w sezonie</div>
+                            <h3 style="margin-bottom:8px;">Dodaj grupę do sezonu</h3>
+                            <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px;">Każda grupa ma osobne mecze, tabelę drużyn i statystyki. Najpierw wybierz sezon, a następnie wpisz nazwę grupy, np. Grupa A.</p>
+                            <select id="halowa-group-season" style="margin-bottom:10px;"><option value="">Wybierz sezon</option></select>
+                            <input id="halowa-group-name" type="text" placeholder="Nazwa grupy, np. Grupa A">
+                            <button class="btn" onclick="createHalowaGroup()">Dodaj grupę</button>
+                        </div>
+                        <h3 style="font-size:.78rem;color:var(--muted);margin:0 0 12px;text-transform:uppercase;">Utworzone sezony i grupy</h3><div id="halowa-season-list"></div>
                     </div>
                     <div id="ma">
                         <div class="card" style="margin-bottom:2rem;">
@@ -1109,21 +1127,61 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
 
-        function halowaSlug(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'sezon';}
+        const HALOWA_GROUP_COLLECTION = 'halowaGroups';
+        let halowaGroups = [];
+        function halowaSlug(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'element';}
         async function loadHalowaSeasons(){
-            try{const snap=await window.db.collection(HALOWA_COLLECTION).orderBy('createdAt','asc').get();halowaSeasons=snap.docs.map(d=>({id:d.id,...d.data()}));halowaSeasons.forEach(x=>{const key=x.leagueKey||x.id;x.leagueKey=key;L[key]=`Liga Halowa Tryńcza • ${x.name}`;});renderHalowaSeasonNav();renderHalowaAdminSeasons();populateBulkLeagueSelectors();}
-            catch(e){console.warn('Nie udało się wczytać sezonów Ligi Halowej Tryńcza:',e);}
+            try{
+                const [seasonSnap,groupSnap]=await Promise.all([
+                    window.db.collection(HALOWA_COLLECTION).orderBy('createdAt','asc').get(),
+                    window.db.collection(HALOWA_GROUP_COLLECTION).get()
+                ]);
+                halowaSeasons=seasonSnap.docs.map(d=>({id:d.id,...d.data()}));
+                halowaGroups=groupSnap.docs.map(d=>({id:d.id,...d.data()}));
+                halowaSeasons.forEach(x=>{const key=x.leagueKey||x.id;x.leagueKey=key;L[key]=`Liga Halowa Tryńcza • ${x.name}`;});
+                halowaGroups.forEach(g=>{const key=g.leagueKey||g.id;g.leagueKey=key;L[key]=`Liga Halowa Tryńcza • ${g.seasonName||''} • ${g.name}`;});
+                renderHalowaSeasonNav();renderHalowaAdminSeasons();populateBulkLeagueSelectors();
+            }catch(e){console.warn('Nie udało się wczytać sezonów/grup Ligi Halowej Tryńcza:',e);}
         }
         function renderHalowaSeasonNav(){
-            ['matches','table','stats'].forEach(section=>{const root=document.querySelector(`#${section}-sub .grp-okr`);if(!root)return;let nav=document.getElementById(`halowa-nav-${section}`);if(!nav){nav=document.createElement('div');nav.id=`halowa-nav-${section}`;nav.className='sub-nav';nav.style.marginTop='10px';root.parentNode.insertBefore(nav,root.nextSibling);}nav.innerHTML=halowaSeasons.length?`<span style="align-self:center;padding:0 10px;color:var(--gold);font-size:.68rem;font-weight:800;white-space:nowrap;">LIGA HALOWA TRYŃCZA</span>`+halowaSeasons.map(x=>`<button class="sub-tab" onclick="selectHalowaSeason('${section}','${x.leagueKey}',this)">${String(x.name).replace(/</g,'&lt;')}</button>`).join(''):`<span style="padding:8px 10px;color:var(--muted);font-size:.75rem;">Liga Halowa Tryńcza — sezony zostaną dodane przez panel redakcji.</span>`;});
+            ['matches','table','stats'].forEach(section=>{
+                const root=document.querySelector(`#${section}-sub .grp-okr`);if(!root)return;
+                let nav=document.getElementById(`halowa-nav-${section}`);
+                if(!nav){nav=document.createElement('div');nav.id=`halowa-nav-${section}`;nav.className='sub-nav';nav.style.marginTop='10px';root.parentNode.insertBefore(nav,root.nextSibling);}
+                const seasonButtons=halowaSeasons.map(x=>`<button class="sub-tab" onclick="selectHalowaSeason('${section}','${x.leagueKey}',this)">${String(x.name).replace(/</g,'&lt;')}</button>`).join('');
+                const groupButtons=halowaGroups.map(g=>`<button class="sub-tab halowa-group-tab" onclick="selectHalowaSeason('${section}','${g.leagueKey}',this)">${String(g.seasonName||'Sezon').replace(/</g,'&lt;')} — ${String(g.name).replace(/</g,'&lt;')}</button>`).join('');
+                nav.innerHTML=halowaSeasons.length?`<span style="align-self:center;padding:0 10px;color:var(--gold);font-size:.68rem;font-weight:800;white-space:nowrap;">LIGA HALOWA TRYŃCZA</span>${seasonButtons}${groupButtons}`:`<span style="padding:8px 10px;color:var(--muted);font-size:.75rem;">Liga Halowa Tryńcza — sezony zostaną dodane przez panel redakcji.</span>`;
+            });
         }
         function selectHalowaSeason(section,league,btn){document.querySelectorAll(`#${section}-sub .sub-tab`).forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeHalowaSeason=league;if(section==='matches'){curFilter=league;applyFilter();}if(section==='table')loadTable(league);if(section==='stats')loadStats(league);}
         async function createHalowaSeason(){
             if(!user)return;const input=document.getElementById('halowa-season-name');const name=(input.value||'').trim();if(!name){alert('Wpisz nazwę sezonu, np. 2026/2027.');return;}
             const key=`${HALOWA_BASE}__${halowaSlug(name)}`;if(halowaSeasons.some(x=>x.leagueKey===key)){alert('Taki sezon już istnieje.');return;}
-            try{await window.db.collection(HALOWA_COLLECTION).doc(key).set({name,leagueKey:key,createdAt:firebase.firestore.FieldValue.serverTimestamp()});input.value='';await loadHalowaSeasons();await loadAdminT();alert(`Dodano sezon ${name}. Możesz teraz dodawać do niego drużyny, mecze i statystyki.`);}catch(e){console.error(e);alert('Nie udało się utworzyć sezonu. Sprawdź uprawnienia Firestore.');}
+            try{await window.db.collection(HALOWA_COLLECTION).doc(key).set({name,leagueKey:key,createdAt:firebase.firestore.FieldValue.serverTimestamp()});input.value='';await loadHalowaSeasons();await loadAdminT();alert(`Dodano sezon ${name}. Możesz teraz tworzyć w nim grupy albo dodawać dane bezpośrednio do sezonu.`);}catch(e){console.error(e);alert('Nie udało się utworzyć sezonu. Sprawdź uprawnienia Firestore.');}
         }
-        function renderHalowaAdminSeasons(){const el=document.getElementById('halowa-season-list');if(!el)return;el.innerHTML=halowaSeasons.length?halowaSeasons.map(x=>`<div class="card" style="padding:12px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;"><strong>${String(x.name).replace(/</g,'&lt;')}</strong><span style="font-size:.7rem;color:var(--muted);">Oddzielna tabela, mecze i statystyki</span></div>`).join(''):'<p style="color:var(--muted);font-size:.85rem;">Nie dodano jeszcze żadnego sezonu.</p>';}
+        async function createHalowaGroup(){
+            if(!user)return;
+            const seasonKey=document.getElementById('halowa-group-season').value;
+            const season=halowaSeasons.find(x=>x.leagueKey===seasonKey);
+            const input=document.getElementById('halowa-group-name');const name=(input.value||'').trim();
+            if(!season){alert('Wybierz sezon, do którego chcesz dodać grupę.');return;}
+            if(!name){alert('Wpisz nazwę grupy, np. Grupa A.');return;}
+            const key=`${season.leagueKey}__grupa_${halowaSlug(name)}`;
+            if(halowaGroups.some(g=>g.leagueKey===key)){alert('Taka grupa już istnieje w tym sezonie.');return;}
+            try{
+                await window.db.collection(HALOWA_GROUP_COLLECTION).doc(key).set({name,seasonKey:season.leagueKey,seasonName:season.name,leagueKey:key,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+                input.value='';await loadHalowaSeasons();await loadAdminT();alert(`Dodano ${name} do sezonu ${season.name}.`);
+            }catch(e){console.error(e);alert('Nie udało się dodać grupy. Sprawdź uprawnienia Firestore dla kolekcji halowaGroups.');}
+        }
+        function renderHalowaAdminSeasons(){
+            const el=document.getElementById('halowa-season-list');if(!el)return;
+            const select=document.getElementById('halowa-group-season');
+            if(select){const old=select.value;select.innerHTML='<option value="">Wybierz sezon</option>'+halowaSeasons.map(x=>`<option value="${x.leagueKey}">${String(x.name).replace(/</g,'&lt;')}</option>`).join('');if(halowaSeasons.some(x=>x.leagueKey===old))select.value=old;}
+            el.innerHTML=halowaSeasons.length?halowaSeasons.map(x=>{
+                const groups=halowaGroups.filter(g=>g.seasonKey===x.leagueKey);
+                return `<div class="card" style="padding:14px 15px;margin:8px 0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><strong>${String(x.name).replace(/</g,'&lt;')}</strong><span style="font-size:.7rem;color:var(--muted);">${groups.length} grup</span></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">${groups.length?groups.map(g=>`<span class="btn-sm" style="cursor:default;">${String(g.name).replace(/</g,'&lt;')}</span>`).join(''):'<span style="font-size:.75rem;color:var(--muted);">Brak grup — możesz dodać je powyżej.</span>'}</div></div>`;
+            }).join(''):'<p style="color:var(--muted);font-size:.85rem;">Nie dodano jeszcze żadnego sezonu.</p>';
+        }
 
         const DEFAULT_ZONES = { promo:[1], barage:[2], releg:[14,15,16] };
 

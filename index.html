@@ -207,6 +207,8 @@
         /* Centrum transmisji LIVE */
         .live-page-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:12px 0 28px;padding:24px 26px;background:linear-gradient(115deg,rgba(126,211,33,.12),rgba(19,34,64,.72) 58%,rgba(245,166,35,.07));border:1px solid var(--border);border-radius:20px;}
         .live-page-head h1{font-size:clamp(1.7rem,4vw,2.4rem);text-transform:uppercase;line-height:1.1;margin:7px 0;}
+        .live-page-head{opacity:1!important;visibility:visible!important;animation:none!important;transform:none!important;}
+        .live-page-head>*{opacity:1!important;visibility:visible!important;}
         .live-page-head h1 span,.live-section-title h2 span{color:var(--green);}
         .live-page-head p,.live-muted{color:var(--muted);font-size:.84rem;}
         .live-page-mark{display:flex;align-items:center;gap:10px;padding:12px 15px;border:1px solid rgba(255,80,80,.32);background:rgba(255,70,70,.08);border-radius:12px;color:#ff7070;font-weight:800;font-size:.72rem;letter-spacing:1px;white-space:nowrap;}
@@ -226,6 +228,7 @@
         .live-empty strong{font-size:.92rem;}
         .live-empty span{font-size:.77rem;color:var(--muted);}
         .live-player-panel{margin-bottom:20px;padding:14px;}
+        #live-player-panel[hidden]{display:none!important;}
         .live-player-topline{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
         .live-player-topline strong{flex:1;font-size:.92rem;}
         .live-video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#02050a;border-radius:13px;overflow:hidden;isolation:isolate;}
@@ -652,7 +655,7 @@
         </section>
 
         <section id="streams" class="section">
-            <div class="live-page-head anim">
+            <div class="live-page-head">
                 <div>
                     <span class="news-kicker">STREFA GOLA • RELACJE NA ŻYWO</span>
                     <h1>Transmisje <span>LIVE</span></h1>
@@ -660,7 +663,7 @@
                 </div>
                 <div class="live-page-mark"><i class="fa-solid fa-tower-broadcast"></i><span>NA ŻYWO</span></div>
             </div>
-            <div id="live-player-panel" class="card live-player-panel" style="display:none;">
+            <div id="live-player-panel" class="card live-player-panel" hidden aria-hidden="true" style="display:none;">
                 <div class="live-player-topline"><span class="live-dot"></span><strong id="live-player-title">Transmisja LIVE</strong><button class="btn-sm" onclick="stopLivePlayback()"><i class="fa-solid fa-xmark"></i> Zamknij</button></div>
                 <div class="live-video-frame" id="live-video-frame">
                     <iframe id="live-viewer-frame" title="Transmisja na żywo Strefy Gola" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; display-capture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe>
@@ -2125,7 +2128,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         let liveAdminCurrent = null;
         let liveZoomLevel = 1;
         let liveFullscreenFallback = false;
-        let liveFullscreenHome = null;
         let liveControlsHideTimer = null;
         let liveFullscreenScrollY = 0;
         let liveOrientationWasLocked = false;
@@ -2202,7 +2204,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
         function livePlayerIsOpen(){
             const panel=document.getElementById('live-player-panel');
-            return !!panel && panel.style.display!=='none';
+            return !!panel && !panel.hidden && panel.style.display!=='none';
         }
         function showLiveControls(autoHide=true){
             const frame=document.getElementById('live-video-frame');
@@ -2332,7 +2334,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             frame.style.removeProperty('--live-visual-height');
             document.documentElement.classList.remove('live-no-scroll');
             document.body.classList.remove('live-no-scroll');
-            liveFullscreenHome=null;
             liveFullscreenFallback=false;
             window.scrollTo(0,liveFullscreenScrollY||0);
             showLiveControls(true);
@@ -2419,7 +2420,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             // Odtwarzacz główny pozostaje ten sam, bez restartowania połączenia WebRTC.
             panel.querySelectorAll('iframe').forEach(extra=>{if(extra!==frame)extra.remove();});
             document.getElementById('live-player-title').textContent=stream.title||'Transmisja LIVE';
-            panel.style.display='block';status.textContent='Ładowanie transmisji…';
+            panel.hidden=false;panel.removeAttribute('aria-hidden');panel.style.display='block';status.textContent='Ładowanie transmisji…';
             resetLiveZoom();
             panel.scrollIntoView({behavior:'smooth',block:'start'});
             livePlayback={docId,frame};
@@ -2443,7 +2444,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(frame)frame.src='about:blank';
             resetLiveZoom();
             if(visual)visual.classList.remove('live-controls-hidden','live-controls-visible');
-            const panel=document.getElementById('live-player-panel');if(panel)panel.style.display='none';
+            const panel=document.getElementById('live-player-panel');if(panel){panel.style.display='none';panel.hidden=true;panel.setAttribute('aria-hidden','true');}
         }
         updateLiveZoom();
         bindLivePlayerControls();

@@ -6,6 +6,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0b162c">
+    <meta name="application-name" content="Strefa Gola">
+    <link rel="manifest" href="strefagola.webmanifest">
     <title>Strefa Gola - Podkarpacie</title>
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="shortcut icon" type="image/png" href="logo.png">
@@ -482,6 +485,29 @@
         #live-player-panel.live-is-open .live-video-frame iframe{width:100%;height:100%;max-width:none;max-height:none;}
         #live-player-panel.live-is-open.live-screen-mode .live-player-topline{display:none!important;}
         #live-player-panel.live-is-open.live-screen-mode .live-video-frame{flex:1 1 100%;height:100%;width:100%;}
+        /* Pełny ekran obejmuje cały panel, a nie samo wnętrze iframe. */
+        #live-player-panel.live-is-open:fullscreen,
+        #live-player-panel.live-is-open:-webkit-full-screen,
+        #live-player-panel.live-is-open:-moz-full-screen,
+        #live-player-panel.live-is-open:-ms-fullscreen{
+            position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+            max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;
+            border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#000!important;
+        }
+        #live-player-panel.live-is-open:fullscreen .live-player-topline,
+        #live-player-panel.live-is-open:-webkit-full-screen .live-player-topline,
+        #live-player-panel.live-is-open:-moz-full-screen .live-player-topline,
+        #live-player-panel.live-is-open:-ms-fullscreen .live-player-topline{display:none!important;}
+        #live-player-panel.live-is-open:fullscreen .live-video-frame,
+        #live-player-panel.live-is-open:-webkit-full-screen .live-video-frame,
+        #live-player-panel.live-is-open:-moz-full-screen .live-video-frame,
+        #live-player-panel.live-is-open:-ms-fullscreen .live-video-frame{flex:1 1 100%;width:100%;height:100%;min-height:0;aspect-ratio:auto;border-radius:0;}
+        #live-player-panel.live-is-open:fullscreen .live-video-frame iframe,
+        #live-player-panel.live-is-open:-webkit-full-screen .live-video-frame iframe,
+        #live-player-panel.live-is-open:-moz-full-screen .live-video-frame iframe,
+        #live-player-panel.live-is-open:-ms-fullscreen .live-video-frame iframe{width:100%;height:100%;}
+        #live-player-panel.live-is-open.live-screen-mode{height:100vh!important;height:100dvh!important;}
+        @media(display-mode:fullscreen){html,body{width:100%;height:100%;overflow:hidden;}}
         #live-player-panel.live-is-open .live-player-controls{left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));}
         #live-player-panel.live-is-open .live-controls-toggle{top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));}
         html.live-modal-lock,body.live-modal-lock{overflow:hidden!important;overscroll-behavior:none!important;}
@@ -2320,14 +2346,34 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             updateLiveZoom();
         }
         function resetLiveZoom(){liveZoomLevel=1;updateLiveZoom();}
-        function isLiveNativeFullscreen(frame){
-            return document.fullscreenElement===frame || document.webkitFullscreenElement===frame ||
-                document.mozFullScreenElement===frame || document.msFullscreenElement===frame;
+        function isLiveNativeFullscreen(element){
+            const panel=document.getElementById('live-player-panel');
+            const current=document.fullscreenElement || document.webkitFullscreenElement ||
+                document.mozFullScreenElement || document.msFullscreenElement;
+            return !!current && (current===panel || current===element);
+        }
+        function isLiveStandaloneApp(){
+            return !!(window.navigator.standalone ||
+                window.matchMedia?.('(display-mode: standalone)').matches ||
+                window.matchMedia?.('(display-mode: fullscreen)').matches);
+        }
+        function showLiveFullscreenHint(message){
+            let hint=document.getElementById('live-fullscreen-hint');
+            if(!hint){
+                hint=document.createElement('div');hint.id='live-fullscreen-hint';
+                hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');
+                hint.style.cssText='position:fixed;z-index:2147483647;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;padding:13px 16px;border:1px solid rgba(126,211,33,.55);border-radius:14px;background:rgba(5,12,24,.96);color:#fff;font:600 13px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.45);text-align:center;';
+                document.body.appendChild(hint);
+            }
+            hint.textContent=message;hint.style.display='block';
+            clearTimeout(window.liveFullscreenHintTimer);
+            window.liveFullscreenHintTimer=setTimeout(()=>{if(hint)hint.style.display='none';},8500);
         }
         function enterLiveFallbackFullscreen(){
             const panel=document.getElementById('live-player-panel');
             if(!panel || liveFullscreenFallback)return;
-            // Zastępczy pełny ekran działa w tym samym oknie i nie przenosi ani nie klonuje iframe.
+            // iPhone Safari nie udostępnia pełnego ekranu dla dowolnych elementów strony.
+            // W trybie PWA ten sam panel wykorzystuje cały ekran bez pasków Safari.
             panel.classList.add('live-screen-mode');
             document.documentElement.classList.add('live-modal-lock');
             document.body.classList.add('live-modal-lock');
@@ -2336,6 +2382,9 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             tryLockLiveLandscape();
             showLiveControls(true);
             syncLiveFullscreenButton();
+            if(isLiveIOS() && !isLiveStandaloneApp()){
+                showLiveFullscreenHint('Aby uzyskać pełny ekran bez pasków Safari: Udostępnij → Dodaj do ekranu początkowego, a następnie uruchom Strefę Gola z nowej ikony.');
+            }
         }
         function exitLiveFallbackFullscreen(){
             const panel=document.getElementById('live-player-panel');
@@ -2348,42 +2397,50 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             syncLiveFullscreenButton();
         }
         async function exitLiveFullscreen(){
+            const panel=document.getElementById('live-player-panel');
+            const current=document.fullscreenElement || document.webkitFullscreenElement ||
+                document.mozFullScreenElement || document.msFullscreenElement;
             try{
-                if(document.fullscreenElement && document.exitFullscreen)await document.exitFullscreen();
-                else if(document.webkitFullscreenElement && document.webkitExitFullscreen)document.webkitExitFullscreen();
-                else if(document.mozFullScreen && document.mozCancelFullScreen)document.mozCancelFullScreen();
-                else if(document.msFullscreenElement && document.msExitFullscreen)document.msExitFullscreen();
-            }catch(e){/* Restore our CSS mode even if the native API fails. */}
+                if(current && document.exitFullscreen)await document.exitFullscreen();
+                else if(current && document.webkitExitFullscreen)document.webkitExitFullscreen();
+                else if(current && document.mozCancelFullScreen)document.mozCancelFullScreen();
+                else if(current && document.msExitFullscreen)document.msExitFullscreen();
+            }catch(e){/* Restore CSS mode even if the native API fails. */}
             if(liveFullscreenFallback)exitLiveFallbackFullscreen();
+            if(panel && !liveFullscreenFallback)panel.classList.remove('live-screen-mode');
             await unlockLiveOrientation();
             showLiveControls(true);
             syncLiveFullscreenButton();
         }
         function toggleLiveFullscreen(){
+            const panel=document.getElementById('live-player-panel');
             const frame=document.getElementById('live-video-frame');
-            if(!frame)return;
-            if(liveFullscreenFallback || isLiveNativeFullscreen(frame)){
+            if(!panel || !frame)return;
+            if(liveFullscreenFallback || isLiveNativeFullscreen(panel)){
                 exitLiveFullscreen();
                 return;
             }
-            // Na iOS i innych przeglądarkach bez Fullscreen API używamy pełnoekranowego
-            // panelu CSS. Ten sam iframe pozostaje na miejscu, więc transmisja nie restartuje.
-            const request=frame.requestFullscreen || frame.webkitRequestFullscreen || frame.mozRequestFullScreen || frame.msRequestFullscreen;
+            // Żądanie pełnego ekranu na całym panelu: nagłówek, ramka i sterowanie
+            // pozostają w jednym dokumencie, a iframe VDO.Ninja nie jest odtwarzany ponownie.
+            const request=panel.requestFullscreen || panel.webkitRequestFullscreen ||
+                panel.mozRequestFullScreen || panel.msRequestFullscreen;
             if(!request){enterLiveFallbackFullscreen();return;}
             let result;
             try{
-                try{result=request.call(frame,{navigationUI:'hide'});}
-                catch(optionError){result=request.call(frame);}
+                try{result=request.call(panel,{navigationUI:'hide'});}
+                catch(optionError){result=request.call(panel);}
             }catch(error){enterLiveFallbackFullscreen();return;}
             if(result && typeof result.then==='function'){
                 result.then(()=>{
-                    if(isLiveNativeFullscreen(frame)){
+                    if(isLiveNativeFullscreen(panel)){
+                        panel.classList.add('live-screen-mode');
                         tryLockLiveLandscape();showLiveControls(true);syncLiveFullscreenButton();
                     }else enterLiveFallbackFullscreen();
                 }).catch(()=>enterLiveFallbackFullscreen());
             }else{
                 window.setTimeout(()=>{
-                    if(isLiveNativeFullscreen(frame)){
+                    if(isLiveNativeFullscreen(panel)){
+                        panel.classList.add('live-screen-mode');
                         tryLockLiveLandscape();showLiveControls(true);syncLiveFullscreenButton();
                     }else enterLiveFallbackFullscreen();
                 },150);
@@ -2391,17 +2448,25 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
         function syncLiveFullscreenButton(){
             const btn=document.getElementById('live-fullscreen-btn');
-            const frame=document.getElementById('live-video-frame');
-            if(!btn||!frame)return;
-            const active=liveFullscreenFallback || isLiveNativeFullscreen(frame);
+            const panel=document.getElementById('live-player-panel');
+            if(!btn||!panel)return;
+            const active=liveFullscreenFallback || isLiveNativeFullscreen(panel);
             btn.innerHTML=active?'<i class="fa-solid fa-compress"></i><span>Wyjdź</span>':'<i class="fa-solid fa-expand"></i><span>Pełny ekran</span>';
             btn.title=active?'Wyjdź z pełnego ekranu':'Pełny ekran';
             btn.setAttribute('aria-label',btn.title);
         }
-        document.addEventListener('fullscreenchange',syncLiveFullscreenButton);
-        document.addEventListener('webkitfullscreenchange',syncLiveFullscreenButton);
-        document.addEventListener('mozfullscreenchange',syncLiveFullscreenButton);
-        document.addEventListener('MSFullscreenChange',syncLiveFullscreenButton);
+        function handleLiveFullscreenChange(){
+            const panel=document.getElementById('live-player-panel');
+            const active=isLiveNativeFullscreen(panel);
+            if(active)panel?.classList.add('live-screen-mode');
+            else if(!liveFullscreenFallback)panel?.classList.remove('live-screen-mode');
+            updateLiveVisualViewport();
+            syncLiveFullscreenButton();
+        }
+        document.addEventListener('fullscreenchange',handleLiveFullscreenChange);
+        document.addEventListener('webkitfullscreenchange',handleLiveFullscreenChange);
+        document.addEventListener('mozfullscreenchange',handleLiveFullscreenChange);
+        document.addEventListener('MSFullscreenChange',handleLiveFullscreenChange);
         document.addEventListener('keydown',event=>{
             if(event.key==='Escape' && liveFullscreenFallback)exitLiveFullscreen();
         });

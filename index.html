@@ -232,9 +232,20 @@
         .live-player-controls button:hover{background:rgba(126,211,33,.25);color:var(--green);}
         .live-zoom-label{min-width:42px;text-align:center;color:#fff;font-size:.68rem;font-weight:700;font-variant-numeric:tabular-nums;}
         .live-player-controls .live-control-spacer{flex:1;}
-        .live-video-frame:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0;background:#000;}
-        .live-video-frame:fullscreen iframe,.live-video-frame:fullscreen video{object-fit:contain;}
-        .live-video-frame:-webkit-full-screen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0;background:#000;}
+        /* Pełny ekran: natywny Fullscreen API + awaryjny tryb CSS dla przeglądarek,
+           które nie udostępniają requestFullscreen() dla zwykłych elementów. */
+        .live-video-frame:fullscreen,
+        .live-video-frame:-webkit-full-screen,
+        .live-video-frame:-moz-full-screen,
+        .live-video-frame:-ms-fullscreen{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0;background:#000;}
+        .live-video-frame:fullscreen iframe,.live-video-frame:fullscreen video,
+        .live-video-frame:-webkit-full-screen iframe,.live-video-frame:-webkit-full-screen video,
+        .live-video-frame:-moz-full-screen iframe,.live-video-frame:-moz-full-screen video,
+        .live-video-frame:-ms-fullscreen iframe,.live-video-frame:-ms-fullscreen video{object-fit:contain;}
+        html.live-no-scroll,body.live-no-scroll{overflow:hidden!important;width:100%!important;height:100%!important;overscroll-behavior:none!important;}
+        .live-video-frame.live-fullscreen-fallback{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;z-index:2147483647!important;overflow:hidden!important;background:#000!important;}
+        .live-video-frame.live-fullscreen-fallback iframe,.live-video-frame.live-fullscreen-fallback video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;}
+        .live-video-frame.live-fullscreen-fallback .live-player-controls{left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));}
         .live-player-panel .live-muted{margin-top:9px;}
         .live-admin-card{padding:20px;margin-bottom:14px;}
         .live-admin-card h3{font-size:1.03rem;}
@@ -614,7 +625,7 @@
                         <button type="button" id="live-fullscreen-btn" onclick="toggleLiveFullscreen()" title="Pełny ekran" aria-label="Pełny ekran"><i class="fa-solid fa-expand"></i><span>Pełny ekran</span></button>
                     </div>
                 </div>
-                <p id="live-player-status" class="live-muted">Aby włączyć dźwięk, kliknij odtwarzacz. Możesz powiększyć obraz lub przejść na pełny ekran.</p>
+                <p id="live-player-status" class="live-muted">Aby włączyć dźwięk, kliknij odtwarzacz. Możesz powiększyć obraz. Pełny ekran ma też tryb zgodności z przeglądarkami mobilnymi.</p>
             </div>
             <div class="live-section-title"><div><span class="news-kicker">AKTUALNIE</span><h2>Aktywne <span>transmisje</span></h2></div><button class="btn-sm" onclick="loadLiveStreams(true)"><i class="fa-solid fa-rotate"></i> Odśwież</button></div>
             <div id="live-streams-grid" class="live-streams-grid">
@@ -2062,6 +2073,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         let livePlayback = null;
         let liveAdminCurrent = null;
         let liveZoomLevel = 1;
+        let liveFullscreenFallback = false;
+        let liveFullscreenHome = null;
 
         function liveEscape(value){
             return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -2133,28 +2146,85 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             updateLiveZoom();
         }
         function resetLiveZoom(){liveZoomLevel=1;updateLiveZoom();}
+        function isLiveNativeFullscreen(frame){
+            return document.fullscreenElement===frame || document.webkitFullscreenElement===frame ||
+                document.mozFullScreenElement===frame || document.msFullscreenElement===frame;
+        }
+        function enterLiveFallbackFullscreen(){
+            const frame=document.getElementById('live-video-frame');
+            if(!frame || liveFullscreenFallback)return;
+            liveFullscreenHome={parent:frame.parentNode,nextSibling:frame.nextSibling};
+            // Przeniesienie bezpośrednio pod BODY omija ograniczenia transform/overflow
+            // kontenerów strony, które potrafią blokować tryb pełnoekranowy w Safari i innych przeglądarkach.
+            document.body.appendChild(frame);
+            frame.classList.add('live-fullscreen-fallback');
+            document.documentElement.classList.add('live-no-scroll');
+            document.body.classList.add('live-no-scroll');
+            liveFullscreenFallback=true;
+            syncLiveFullscreenButton();
+        }
+        function exitLiveFallbackFullscreen(){
+            const frame=document.getElementById('live-video-frame');
+            if(!frame || !liveFullscreenFallback)return;
+            frame.classList.remove('live-fullscreen-fallback');
+            const home=liveFullscreenHome;
+            if(home && home.parent){
+                if(home.nextSibling && home.nextSibling.parentNode===home.parent)home.parent.insertBefore(frame,home.nextSibling);
+                else home.parent.appendChild(frame);
+            }
+            document.documentElement.classList.remove('live-no-scroll');
+            document.body.classList.remove('live-no-scroll');
+            liveFullscreenHome=null;
+            liveFullscreenFallback=false;
+            syncLiveFullscreenButton();
+        }
+        async function exitLiveFullscreen(){
+            try{
+                if(document.fullscreenElement && document.exitFullscreen)await document.exitFullscreen();
+                else if(document.webkitFullscreenElement && document.webkitExitFullscreen)document.webkitExitFullscreen();
+                else if(document.mozFullScreen && document.mozCancelFullScreen)document.mozCancelFullScreen();
+                else if(document.msFullscreenElement && document.msExitFullscreen)document.msExitFullscreen();
+            }catch(e){/* Niezależnie od błędu natywnego API przywracamy układ strony. */}
+            if(liveFullscreenFallback)exitLiveFallbackFullscreen();
+            syncLiveFullscreenButton();
+        }
         async function toggleLiveFullscreen(){
             const frame=document.getElementById('live-video-frame');
             if(!frame)return;
-            try{
-                if(document.fullscreenElement || document.webkitFullscreenElement){
-                    if(document.exitFullscreen)await document.exitFullscreen();
-                    else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
-                }else if(frame.requestFullscreen){await frame.requestFullscreen();}
-                else if(frame.webkitRequestFullscreen){frame.webkitRequestFullscreen();}
-                else{const status=document.getElementById('live-player-status');if(status)status.textContent='Pełny ekran nie jest obsługiwany przez tę przeglądarkę.';}
-            }catch(e){const status=document.getElementById('live-player-status');if(status)status.textContent='Nie udało się uruchomić pełnego ekranu. Użyj przycisku pełnego ekranu w odtwarzaczu.';}
+            if(liveFullscreenFallback || isLiveNativeFullscreen(frame)){
+                await exitLiveFullscreen();
+                return;
+            }
+            const request=frame.requestFullscreen || frame.webkitRequestFullscreen || frame.mozRequestFullScreen || frame.msRequestFullscreen;
+            if(request){
+                try{
+                    const result=request.call(frame);
+                    if(result && typeof result.then==='function')await result;
+                    // Daj przeglądarce chwilę na ustawienie elementu fullscreen.
+                    setTimeout(()=>{if(!isLiveNativeFullscreen(frame) && !liveFullscreenFallback)enterLiveFallbackFullscreen();},250);
+                    syncLiveFullscreenButton();
+                    return;
+                }catch(e){/* Przejście do uniwersalnego trybu CSS poniżej. */}
+            }
+            enterLiveFallbackFullscreen();
         }
         function syncLiveFullscreenButton(){
             const btn=document.getElementById('live-fullscreen-btn');
             const frame=document.getElementById('live-video-frame');
             if(!btn||!frame)return;
-            const active=document.fullscreenElement===frame || document.webkitFullscreenElement===frame;
+            const active=liveFullscreenFallback || isLiveNativeFullscreen(frame);
             btn.innerHTML=active?'<i class="fa-solid fa-compress"></i><span>Wyjdź</span>':'<i class="fa-solid fa-expand"></i><span>Pełny ekran</span>';
             btn.title=active?'Wyjdź z pełnego ekranu':'Pełny ekran';
+            btn.setAttribute('aria-label',btn.title);
         }
         document.addEventListener('fullscreenchange',syncLiveFullscreenButton);
         document.addEventListener('webkitfullscreenchange',syncLiveFullscreenButton);
+        document.addEventListener('mozfullscreenchange',syncLiveFullscreenButton);
+        document.addEventListener('MSFullscreenChange',syncLiveFullscreenButton);
+        document.addEventListener('keydown',event=>{
+            if(event.key==='Escape' && liveFullscreenFallback)exitLiveFallbackFullscreen();
+        });
+        window.addEventListener('orientationchange',()=>{if(liveFullscreenFallback)syncLiveFullscreenButton();});
         async function watchLiveStream(docId){
             const stream=liveStreamsCache.find(s=>s.id===docId);if(!stream || !stream.playbackUrl)return;
             await stopLivePlayback();
@@ -2173,7 +2243,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const current=livePlayback;livePlayback=null;
             const frame=current?.frame||document.getElementById('live-viewer-frame');
             const visual=document.getElementById('live-video-frame');
-            if(document.fullscreenElement===visual && document.exitFullscreen){try{await document.exitFullscreen();}catch(e){}}
+            if(liveFullscreenFallback || isLiveNativeFullscreen(visual))await exitLiveFullscreen();
             if(frame)frame.src='about:blank';
             resetLiveZoom();
             const panel=document.getElementById('live-player-panel');if(panel)panel.style.display='none';

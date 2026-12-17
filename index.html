@@ -229,7 +229,8 @@
         .live-player-topline{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
         .live-player-topline strong{flex:1;font-size:.92rem;}
         .live-video-frame{position:relative;width:100%;aspect-ratio:16/9;background:#02050a;border-radius:13px;overflow:hidden;isolation:isolate;}
-        .live-video-frame video,.live-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;object-fit:contain;background:#02050a;transform:scale(var(--live-zoom,1));transform-origin:center center;}
+        .live-video-frame iframe{position:absolute;left:50%;top:50%;right:auto;bottom:auto;width:calc(100% * var(--live-zoom,1));height:calc(100% * var(--live-zoom,1));display:block;border:0;background:#02050a;transform:translate3d(-50%,-50%,0);transform-origin:center center;max-width:none;max-height:none;}
+        .live-video-frame video{position:absolute;inset:0;width:100%;height:100%;display:block;border:0;object-fit:contain;background:#02050a;}
         .live-player-controls{position:absolute;z-index:5;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:7px;border-radius:12px;background:rgba(5,10,20,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.13);opacity:1;visibility:visible;transform:translateY(0);transition:opacity .24s ease,visibility .24s ease,transform .24s ease;}
         .live-video-frame.live-controls-hidden .live-player-controls{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(12px)!important;}
         .live-video-frame.live-controls-visible .live-player-controls{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);}
@@ -247,15 +248,14 @@
         .live-video-frame:-webkit-full-screen,
         .live-video-frame:-moz-full-screen,
         .live-video-frame:-ms-fullscreen{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;aspect-ratio:auto;border-radius:0;background:#000;}
-        .live-video-frame:fullscreen iframe,.live-video-frame:fullscreen video,
-        .live-video-frame:-webkit-full-screen iframe,.live-video-frame:-webkit-full-screen video,
-        .live-video-frame:-moz-full-screen iframe,.live-video-frame:-moz-full-screen video,
-        .live-video-frame:-ms-fullscreen iframe,.live-video-frame:-ms-fullscreen video{object-fit:contain;}
+        .live-video-frame:fullscreen iframe,.live-video-frame:-webkit-full-screen iframe,
+        .live-video-frame:-moz-full-screen iframe,.live-video-frame:-ms-fullscreen iframe{width:calc(100% * var(--live-zoom,1));height:calc(100% * var(--live-zoom,1));left:50%;top:50%;right:auto;bottom:auto;transform:translate3d(-50%,-50%,0);}
         html.live-no-scroll,body.live-no-scroll{overflow:hidden!important;width:100%!important;height:100%!important;overscroll-behavior:none!important;}
         .live-video-frame.live-fullscreen-fallback{position:fixed!important;inset:0!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;height:var(--live-visual-height,100dvh)!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;z-index:2147483647!important;overflow:hidden!important;background:#000!important;overscroll-behavior:none!important;}
         @supports(height:100svh){.live-video-frame.live-fullscreen-fallback{min-height:100svh!important;}}
         @media(orientation:landscape) and (max-width:900px){.live-video-frame.live-fullscreen-fallback iframe,.live-video-frame.live-fullscreen-fallback video{object-fit:contain!important;}}
-        .live-video-frame.live-fullscreen-fallback iframe,.live-video-frame.live-fullscreen-fallback video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;}
+        .live-video-frame.live-fullscreen-fallback iframe{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:calc(100% * var(--live-zoom,1))!important;height:calc(100% * var(--live-zoom,1))!important;max-width:none!important;max-height:none!important;transform:translate3d(-50%,-50%,0)!important;}
+        .live-video-frame.live-fullscreen-fallback video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;}
         .live-video-frame.live-fullscreen-fallback .live-player-controls{left:calc(10px + env(safe-area-inset-left,0px));right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));}
         .live-player-panel .live-muted{margin-top:9px;}
         .live-admin-card{padding:20px;margin-bottom:14px;}
@@ -663,7 +663,7 @@
             <div id="live-player-panel" class="card live-player-panel" style="display:none;">
                 <div class="live-player-topline"><span class="live-dot"></span><strong id="live-player-title">Transmisja LIVE</strong><button class="btn-sm" onclick="stopLivePlayback()"><i class="fa-solid fa-xmark"></i> Zamknij</button></div>
                 <div class="live-video-frame" id="live-video-frame">
-                    <iframe id="live-viewer-frame" title="Transmisja na żywo Strefy Gola" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe>
+                    <iframe id="live-viewer-frame" title="Transmisja na żywo Strefy Gola" allow="autoplay; fullscreen; picture-in-picture; encrypted-media; display-capture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe>
                     <button type="button" class="live-tap-to-show" id="live-tap-to-show" aria-label="Pokaż sterowanie odtwarzaczem" onclick="showLiveControls(true)"></button>
                     <div class="live-player-controls" aria-label="Sterowanie odtwarzaczem">
                         <button type="button" onclick="adjustLiveZoom(-0.25)" title="Pomniejsz obraz" aria-label="Pomniejsz obraz"><i class="fa-solid fa-minus"></i></button>
@@ -2177,11 +2177,18 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(liveStreamsUnsubscribe){liveStreamsUnsubscribe();liveStreamsUnsubscribe=null;}
             try{
                 liveStreamsUnsubscribe=window.db.collection('liveStreams').where('status','==','live').onSnapshot(snapshot=>{
-                    liveStreamsCache=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.platform==='vdo.ninja').sort((a,b)=>{
+                    const received=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(s=>s.platform==='vdo.ninja');
+                    const uniqueStreams=new Map();
+                    received.sort((a,b)=>{
                         const at=a.startedAt?.toMillis?a.startedAt.toMillis():0;
                         const bt=b.startedAt?.toMillis?b.startedAt.toMillis():0;
                         return bt-at;
+                    }).forEach(stream=>{
+                        // Ten sam identyfikator VDO może być omyłkowo opublikowany więcej niż raz.
+                        const key=stream.streamId || stream.id;
+                        if(!uniqueStreams.has(key))uniqueStreams.set(key,stream);
                     });
+                    liveStreamsCache=[...uniqueStreams.values()];
                     renderLiveStreams();
                     if(livePlayback && !liveStreamsCache.some(s=>s.id===livePlayback.docId)) stopLivePlayback();
                 },error=>{
@@ -2280,8 +2287,19 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
         function updateLiveZoom(){
             const frame=document.getElementById('live-video-frame');
+            const iframe=document.getElementById('live-viewer-frame');
             const label=document.getElementById('live-zoom-label');
             if(frame)frame.style.setProperty('--live-zoom',String(liveZoomLevel));
+            // Utrzymujemy tylko jeden iframe i powiększamy jego obszar wewnątrz przycinanej ramki.
+            if(iframe){
+                iframe.style.width=(liveZoomLevel*100)+'%';
+                iframe.style.height=(liveZoomLevel*100)+'%';
+                iframe.style.left='50%';
+                iframe.style.top='50%';
+                iframe.style.right='auto';
+                iframe.style.bottom='auto';
+                iframe.style.transform='translate3d(-50%,-50%,0)';
+            }
             if(label)label.textContent=`${Math.round(liveZoomLevel*100)}%`;
         }
         function adjustLiveZoom(change){
@@ -2332,35 +2350,40 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             showLiveControls(true);
             syncLiveFullscreenButton();
         }
-        async function toggleLiveFullscreen(){
+        function toggleLiveFullscreen(){
             const frame=document.getElementById('live-video-frame');
             if(!frame)return;
             if(liveFullscreenFallback || isLiveNativeFullscreen(frame)){
-                await exitLiveFullscreen();
+                exitLiveFullscreen();
                 return;
             }
+            // requestFullscreen musi zostać wywołane bezpośrednio w obsłudze kliknięcia;
+            // nie wykonujemy wcześniej await, który mógłby zgubić gest użytkownika.
             showLiveControls(false);
-            // Call requestFullscreen directly from the button's user gesture.
             const request=frame.requestFullscreen || frame.webkitRequestFullscreen || frame.mozRequestFullScreen || frame.msRequestFullscreen;
-            if(request){
-                try{
-                    let result;
-                    try{result=request.call(frame,{navigationUI:'hide'});}
-                    catch(optionError){result=request.call(frame);}
-                    if(result && typeof result.then==='function')await result;
-                    else await new Promise(resolve=>setTimeout(resolve,180));
+            if(!request){enterLiveFallbackFullscreen();return;}
+            let result;
+            try{
+                try{result=request.call(frame,{navigationUI:'hide'});}
+                catch(optionError){result=request.call(frame);}
+            }catch(error){enterLiveFallbackFullscreen();return;}
+            if(result && typeof result.then==='function'){
+                result.then(()=>{
                     if(isLiveNativeFullscreen(frame)){
-                        await tryLockLiveLandscape();
+                        tryLockLiveLandscape();
                         showLiveControls(true);
                         syncLiveFullscreenButton();
-                        return;
-                    }
-                }catch(e){/* Continue with the viewport-filling compatibility mode. */}
+                    }else enterLiveFallbackFullscreen();
+                }).catch(()=>enterLiveFallbackFullscreen());
+            }else{
+                window.setTimeout(()=>{
+                    if(isLiveNativeFullscreen(frame)){
+                        tryLockLiveLandscape();
+                        showLiveControls(true);
+                        syncLiveFullscreenButton();
+                    }else enterLiveFallbackFullscreen();
+                },120);
             }
-            // iPhone Safari does not expose a dependable element-fullscreen mode in every
-            // browser context. The fixed viewport mode is used there; installed Home Screen
-            // mode removes Safari's browser chrome for a full-screen-like experience.
-            enterLiveFallbackFullscreen();
         }
         function syncLiveFullscreenButton(){
             const btn=document.getElementById('live-fullscreen-btn');
@@ -2391,12 +2414,18 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const panel=document.getElementById('live-player-panel');
             const frame=document.getElementById('live-viewer-frame');
             const status=document.getElementById('live-player-status');
+            if(!panel || !frame)return;
+            // Usuń wyłącznie ewentualne dodatkowe iframe VDO dodane przez wcześniejszy kod.
+            // Odtwarzacz główny pozostaje ten sam, bez restartowania połączenia WebRTC.
+            panel.querySelectorAll('iframe').forEach(extra=>{if(extra!==frame)extra.remove();});
             document.getElementById('live-player-title').textContent=stream.title||'Transmisja LIVE';
             panel.style.display='block';status.textContent='Ładowanie transmisji…';
             resetLiveZoom();
             panel.scrollIntoView({behavior:'smooth',block:'start'});
             livePlayback={docId,frame};
-            frame.src=stream.playbackUrl;
+            const targetUrl=new URL(stream.playbackUrl,window.location.href).href;
+            const currentUrl=frame.getAttribute('src');
+            if(currentUrl!==targetUrl)frame.src=targetUrl;
             bindLivePlayerControls();
             showLiveControls(true);
             if(isLiveIOS() && !navigator.standalone && !window.matchMedia('(display-mode: standalone)').matches){

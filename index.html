@@ -656,6 +656,7 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2rem;flex-wrap:wrap;gap:10px;">
                         <h2 style="text-transform:uppercase;letter-spacing:1.2px;font-size:0.9rem;">Zarządzanie</h2>
                         <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                            <button class="btn-sm" onclick="showAT('se')" id="at-se">Sezony halowe</button>
                             <button class="btn-sm" onclick="showAT('ma')" id="at-ma" style="background:var(--green-glow);color:var(--green);">Mecze</button>
                             <button class="btn-sm" onclick="showAT('ta')" id="at-ta">Tabela</button>
                             <button class="btn-sm" onclick="showAT('st')" id="at-st">Statystyki</button>
@@ -666,6 +667,16 @@
                         </div>
                     </div>
 
+                    <div id="se" style="display:none;">
+                        <div class="card" style="margin-bottom:1.5rem;">
+                            <div class="league-label"><i class="fa-solid fa-trophy"></i> Liga Halowa Tryńcza</div>
+                            <h3 style="margin-bottom:8px;">Zarządzanie sezonami</h3>
+                            <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px;">Utwórz osobny sezon, np. 2026/2027. Każdy sezon otrzyma własne mecze, tabelę drużyn oraz klasyfikację strzelców i asystentów. Dane z innych sezonów pozostaną oddzielone.</p>
+                            <input id="halowa-season-name" type="text" placeholder="Nazwa sezonu, np. 2026/2027">
+                            <button class="btn" onclick="createHalowaSeason()">Utwórz sezon</button>
+                        </div>
+                        <h3 style="font-size:.78rem;color:var(--muted);margin:0 0 12px;text-transform:uppercase;">Utworzone sezony</h3><div id="halowa-season-list"></div>
+                    </div>
                     <div id="ma">
                         <div class="card" style="margin-bottom:2rem;">
                             <h3 style="font-size:0.75rem;color:var(--green);margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:1.2px;">Dodaj / Edytuj Spotkanie</h3>
@@ -1079,6 +1090,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             b_stalowa_1:'B Klasa Stalowa Wola I', b_stalowa_2:'B Klasa Stalowa Wola II', b_stalowa_3:'B Klasa Stalowa Wola III'
         };
         
+        const HALOWA_BASE = 'liga_halowa_tryncza';
+        const HALOWA_COLLECTION = 'halowaSeasons';
+        let halowaSeasons = [];
+        let activeHalowaSeason = '';
+
         const A_LEAGUES = [
             'a_przeworsk','a_jaroslaw','a_rzeszow','a_debica','a_krosno_1','a_krosno_2','a_krosno_3','a_lancut','a_mielec','a_stalowa_1','a_stalowa_2'
         ];
@@ -1091,6 +1107,23 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(league && (B_LEAGUES.includes(league) || DB2_A_LEAGUES.includes(league)) && window.db2) return window.db2;
             return window.db;
         }
+
+
+        function halowaSlug(value){return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'sezon';}
+        async function loadHalowaSeasons(){
+            try{const snap=await window.db.collection(HALOWA_COLLECTION).orderBy('createdAt','asc').get();halowaSeasons=snap.docs.map(d=>({id:d.id,...d.data()}));halowaSeasons.forEach(x=>{const key=x.leagueKey||x.id;x.leagueKey=key;L[key]=`Liga Halowa Tryńcza • ${x.name}`;});renderHalowaSeasonNav();renderHalowaAdminSeasons();populateBulkLeagueSelectors();}
+            catch(e){console.warn('Nie udało się wczytać sezonów Ligi Halowej Tryńcza:',e);}
+        }
+        function renderHalowaSeasonNav(){
+            ['matches','table','stats'].forEach(section=>{const root=document.querySelector(`#${section}-sub .grp-okr`);if(!root)return;let nav=document.getElementById(`halowa-nav-${section}`);if(!nav){nav=document.createElement('div');nav.id=`halowa-nav-${section}`;nav.className='sub-nav';nav.style.marginTop='10px';root.parentNode.insertBefore(nav,root.nextSibling);}nav.innerHTML=halowaSeasons.length?`<span style="align-self:center;padding:0 10px;color:var(--gold);font-size:.68rem;font-weight:800;white-space:nowrap;">LIGA HALOWA TRYŃCZA</span>`+halowaSeasons.map(x=>`<button class="sub-tab" onclick="selectHalowaSeason('${section}','${x.leagueKey}',this)">${String(x.name).replace(/</g,'&lt;')}</button>`).join(''):`<span style="padding:8px 10px;color:var(--muted);font-size:.75rem;">Liga Halowa Tryńcza — sezony zostaną dodane przez panel redakcji.</span>`;});
+        }
+        function selectHalowaSeason(section,league,btn){document.querySelectorAll(`#${section}-sub .sub-tab`).forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeHalowaSeason=league;if(section==='matches'){curFilter=league;applyFilter();}if(section==='table')loadTable(league);if(section==='stats')loadStats(league);}
+        async function createHalowaSeason(){
+            if(!user)return;const input=document.getElementById('halowa-season-name');const name=(input.value||'').trim();if(!name){alert('Wpisz nazwę sezonu, np. 2026/2027.');return;}
+            const key=`${HALOWA_BASE}__${halowaSlug(name)}`;if(halowaSeasons.some(x=>x.leagueKey===key)){alert('Taki sezon już istnieje.');return;}
+            try{await window.db.collection(HALOWA_COLLECTION).doc(key).set({name,leagueKey:key,createdAt:firebase.firestore.FieldValue.serverTimestamp()});input.value='';await loadHalowaSeasons();await loadAdminT();alert(`Dodano sezon ${name}. Możesz teraz dodawać do niego drużyny, mecze i statystyki.`);}catch(e){console.error(e);alert('Nie udało się utworzyć sezonu. Sprawdź uprawnienia Firestore.');}
+        }
+        function renderHalowaAdminSeasons(){const el=document.getElementById('halowa-season-list');if(!el)return;el.innerHTML=halowaSeasons.length?halowaSeasons.map(x=>`<div class="card" style="padding:12px 15px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;"><strong>${String(x.name).replace(/</g,'&lt;')}</strong><span style="font-size:.7rem;color:var(--muted);">Oddzielna tabela, mecze i statystyki</span></div>`).join(''):'<p style="color:var(--muted);font-size:.85rem;">Nie dodano jeszcze żadnego sezonu.</p>';}
 
         const DEFAULT_ZONES = { promo:[1], barage:[2], releg:[14,15,16] };
 
@@ -1884,7 +1917,9 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 user=u;
                 document.getElementById('login-panel').style.display='none';
                 document.getElementById('dash').style.display='block';
+                await loadHalowaSeasons();
                 populateBulkLeagueSelectors();
+                renderHalowaAdminSeasons();
                 loadAdminM(); loadAdminT(); loadAdminZ(); loadAdminP(); loadAdminTr(); loadAdminS();
             }else{
                 user=null;
@@ -1899,7 +1934,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         function logout(){auth.signOut();go('home');}
 
         function showAT(tab){
-            ['ma','ta','st','za','po','tr'].forEach(t=>{
+            ['ma','ta','st','za','po','tr','se'].forEach(t=>{
                 document.getElementById(t).style.display=(t===tab)?'block':'none';
                 const b=document.getElementById('at-'+t);
                 b.style.background=(t===tab)?'var(--green-glow)':'transparent';
@@ -1908,7 +1943,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         function populateBulkLeagueSelectors(){
-            const ids=['mb-league','mbr-league','mbru-league','tb-league'];
+            const ids=['mb-league','mbr-league','mbru-league','tb-league','m-league','t-league','z-league','s-league','tr-league'];
             ids.forEach(id=>{
                 const el=document.getElementById(id);
                 if(!el) return;
@@ -2705,7 +2740,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
 
         populateBulkLeagueSelectors();
 
-        function preloadSiteData(){
+        async function preloadSiteData(){
+            await loadHalowaSeasons();
             sectionLoaded.home=true;
 
             // Start loading immediately on page entry.

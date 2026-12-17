@@ -434,6 +434,43 @@
             .stats-table th:nth-child(3),.stats-table td:nth-child(3){width:43%;}
         }
 
+
+        /* Karty transmisji: układ miniatur jak w serwisach wideo */
+        .live-streams-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:20px;}
+        .live-stream-card{padding:0;overflow:hidden;border-radius:17px;background:var(--glass);border:1px solid var(--border);gap:0;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}
+        .live-stream-card:hover{transform:translateY(-3px);border-color:rgba(126,211,33,.48);box-shadow:0 12px 30px rgba(0,0,0,.2);}
+        .live-card-thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border:0;border-radius:0;padding:0;text-align:left;cursor:pointer;background:radial-gradient(ellipse at 50% 115%,rgba(126,211,33,.3),transparent 55%),linear-gradient(135deg,#102a24 0%,#091522 52%,#1d2939 100%);}
+        .live-card-thumb:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9.5%,rgba(255,255,255,.025) 9.7% 10%),linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.48));}
+        .live-card-pitch{position:absolute;inset:12% 15%;border:1px solid rgba(255,255,255,.24);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.035);}
+        .live-card-pitch:before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid rgba(255,255,255,.22);}
+        .live-card-pitch:after{content:"";position:absolute;width:24%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.22);border-radius:50%;}
+        .live-thumb-top,.live-thumb-bottom{position:absolute;left:13px;right:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2;}
+        .live-thumb-top{top:12px;}
+        .live-thumb-bottom{bottom:12px;color:#fff;font-size:.64rem;font-weight:800;letter-spacing:1.2px;text-shadow:0 2px 6px #000;}
+        .live-thumb-brand{font-size:.64rem;color:rgba(255,255,255,.88);font-weight:900;letter-spacing:1.4px;text-shadow:0 1px 5px #000;}
+        .live-thumb-play{position:absolute;left:50%;top:50%;z-index:3;display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;transform:translate(-50%,-50%);background:rgba(126,211,33,.96);color:#07120c;font-size:1.15rem;box-shadow:0 5px 24px rgba(0,0,0,.38);transition:transform .2s ease,background .2s ease;}
+        .live-card-thumb:hover .live-thumb-play{transform:translate(-50%,-50%) scale(1.09);background:#a3ed48;}
+        .live-stream-card-content{padding:14px 15px 8px;}
+        .live-stream-card h3{font-size:.98rem;line-height:1.35;margin:0 0 6px;}
+        .live-stream-card p{color:var(--muted);font-size:.76rem;line-height:1.4;}
+        .live-watch-btn{margin:0 15px 15px;width:calc(100% - 30px);display:flex;justify-content:center;align-items:center;gap:8px;}
+        .live-tap-to-show{position:absolute;z-index:4;inset:0;width:100%;height:100%;border:0;padding:0;background:transparent;display:none;cursor:pointer;}
+        .live-video-frame.live-controls-hidden .live-tap-to-show{display:block;}
+        .live-video-frame.live-controls-hidden .live-controls-toggle{z-index:8;}
+        .live-video-frame.live-controls-visible .live-tap-to-show{display:none;pointer-events:none;}
+        .live-player-panel{padding:0;overflow:hidden;border-radius:16px;}
+        .live-player-topline{padding:14px 16px;margin:0;background:rgba(0,0,0,.16);}
+        .live-player-topline strong{font-size:.98rem;}
+        .live-video-frame{border-radius:0;}
+        .live-player-panel .live-muted{padding:9px 16px 12px;margin:0;font-size:.72rem;}
+        .live-admin-card .live-history-list .live-history-item{padding:11px 0;}
+        @media(max-width:600px){
+            .live-streams-grid{grid-template-columns:1fr;gap:14px;}
+            .live-stream-card{border-radius:14px;}
+            .live-thumb-play{width:50px;height:50px;font-size:1rem;}
+            .live-player-topline{padding:11px 12px;}
+        }
+
     </style>
 </head>
 <body>
@@ -627,6 +664,7 @@
                 <div class="live-player-topline"><span class="live-dot"></span><strong id="live-player-title">Transmisja LIVE</strong><button class="btn-sm" onclick="stopLivePlayback()"><i class="fa-solid fa-xmark"></i> Zamknij</button></div>
                 <div class="live-video-frame" id="live-video-frame">
                     <iframe id="live-viewer-frame" title="Transmisja na żywo Strefy Gola" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="about:blank"></iframe>
+                    <button type="button" class="live-tap-to-show" id="live-tap-to-show" aria-label="Pokaż sterowanie odtwarzaczem" onclick="showLiveControls(true)"></button>
                     <div class="live-player-controls" aria-label="Sterowanie odtwarzaczem">
                         <button type="button" onclick="adjustLiveZoom(-0.25)" title="Pomniejsz obraz" aria-label="Pomniejsz obraz"><i class="fa-solid fa-minus"></i></button>
                         <span id="live-zoom-label" class="live-zoom-label">100%</span>
@@ -749,8 +787,9 @@
                             <p id="live-broadcast-error" class="live-feedback" aria-live="polite"></p>
                         </div>
                         <div class="card live-admin-card">
-                            <div class="live-admin-heading"><div><span class="news-kicker">ARCHIWUM OPERACYJNE</span><h3>Ostatnie transmisje</h3></div><button class="btn-sm" onclick="loadAdminLiveHistory()"><i class="fa-solid fa-rotate"></i></button></div>
-                            <div id="admin-live-history" class="live-history-list"><p class="live-muted">Ładowanie historii…</p></div>
+                            <div class="live-admin-heading"><div><span class="news-kicker">NA ŻYWO</span><h3>Aktywne transmisje</h3></div><button class="btn-sm" onclick="loadAdminLiveHistory()" title="Odśwież listę"><i class="fa-solid fa-rotate"></i></button></div>
+                            <div id="admin-live-history" class="live-history-list"><p class="live-muted">Ładowanie aktywnych transmisji…</p></div>
+                            <p class="live-muted" style="margin-top:10px;">Zakończone transmisje są usuwane i nie trafiają do archiwum.</p>
                         </div>
                     </div>
                     <div id="ma">
@@ -2121,10 +2160,14 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 return;
             }
             root.innerHTML=liveStreamsCache.map(s=>`<article class="live-stream-card">
-                <div class="live-stream-card-top"><span class="live-state-pill"><span class="live-dot"></span> NA ŻYWO</span><span style="font-size:.68rem;color:var(--muted);">STREFA GOLA</span></div>
-                <h3>${liveEscape(s.title||'Transmisja LIVE')}</h3>
-                <p>${liveEscape(s.match||'Relacja na żywo z Podkarpacia')}</p>
-                <button class="live-watch-btn" onclick="watchLiveStream('${liveEscape(s.id)}')"><i class="fa-solid fa-play"></i> Oglądaj transmisję</button>
+                <button type="button" class="live-card-thumb" onclick="watchLiveStream('${liveEscape(s.id)}')" aria-label="Oglądaj: ${liveEscape(s.title||'Transmisja LIVE')}">
+                    <span class="live-thumb-top"><span class="live-state-pill"><span class="live-dot"></span> NA ŻYWO</span><span class="live-thumb-brand">STREFA GOLA</span></span>
+                    <span class="live-card-pitch" aria-hidden="true"></span>
+                    <span class="live-thumb-play"><i class="fa-solid fa-play"></i></span>
+                    <span class="live-thumb-bottom">TRANSMISJA MECZU</span>
+                </button>
+                <div class="live-stream-card-content"><h3>${liveEscape(s.title||'Transmisja LIVE')}</h3><p>${liveEscape(s.match||'Relacja na żywo z boiska')}</p></div>
+                <button class="live-watch-btn" onclick="watchLiveStream('${liveEscape(s.id)}')"><i class="fa-solid fa-play"></i> Oglądaj na żywo</button>
             </article>`).join('');
         }
         async function loadLiveStreams(force=false){
@@ -2180,6 +2223,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const frame=document.getElementById('live-video-frame');
             const iframe=document.getElementById('live-viewer-frame');
             const controls=frame?.querySelector('.live-player-controls');
+            const tapLayer=document.getElementById('live-tap-to-show');
             if(!frame || frame.dataset.controlsBound==='1')return;
             frame.dataset.controlsBound='1';
             const reveal=()=>showLiveControls(true);
@@ -2187,6 +2231,13 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             frame.addEventListener('mousemove',reveal,{passive:true});
             frame.addEventListener('touchstart',reveal,{passive:true});
             frame.addEventListener('pointerdown',reveal,{passive:true});
+            frame.addEventListener('click',reveal,{passive:true});
+            if(tapLayer){
+                tapLayer.addEventListener('pointermove',reveal,{passive:true});
+                tapLayer.addEventListener('pointerdown',reveal,{passive:true});
+                tapLayer.addEventListener('touchstart',reveal,{passive:true});
+                tapLayer.addEventListener('click',reveal,{passive:true});
+            }
             // Pointer/touch events inside the cross-origin VDO.Ninja iframe do not bubble
             // into this page. Listening on the iframe element catches entry/taps in browsers
             // that dispatch the boundary event to the embedding element.
@@ -2246,10 +2297,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const frame=document.getElementById('live-video-frame');
             if(!frame || liveFullscreenFallback)return;
             liveFullscreenScrollY=window.scrollY||window.pageYOffset||0;
-            liveFullscreenHome={parent:frame.parentNode,nextSibling:frame.nextSibling};
-            // Use a top-level fixed layer to escape page containers and fill the usable viewport.
-            window.scrollTo(0,0);
-            document.body.appendChild(frame);
+            // Nie przenosimy kontenera do body: przełożenie elementu z iframe potrafi
+            // przerwać lub na moment zatrzymać renderowanie strumienia WebRTC.
             frame.classList.add('live-fullscreen-fallback');
             document.documentElement.classList.add('live-no-scroll');
             document.body.classList.add('live-no-scroll');
@@ -2263,11 +2312,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(!frame || !liveFullscreenFallback)return;
             frame.classList.remove('live-fullscreen-fallback');
             frame.style.removeProperty('--live-visual-height');
-            const home=liveFullscreenHome;
-            if(home && home.parent){
-                if(home.nextSibling && home.nextSibling.parentNode===home.parent)home.parent.insertBefore(frame,home.nextSibling);
-                else home.parent.appendChild(frame);
-            }
             document.documentElement.classList.remove('live-no-scroll');
             document.body.classList.remove('live-no-scroll');
             liveFullscreenHome=null;
@@ -2338,6 +2382,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         if(window.visualViewport){window.visualViewport.addEventListener('resize',updateLiveVisualViewport,{passive:true});}
         async function watchLiveStream(docId){
             const stream=liveStreamsCache.find(s=>s.id===docId);if(!stream || !stream.playbackUrl)return;
+            if(livePlayback?.docId===docId && livePlayerIsOpen()){
+                document.getElementById('live-player-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
+                showLiveControls(true);
+                return; // Nie przeładowuj iframe, jeśli widz ponownie wybiera ten sam mecz.
+            }
             await stopLivePlayback();
             const panel=document.getElementById('live-player-panel');
             const frame=document.getElementById('live-viewer-frame');
@@ -2353,7 +2402,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(isLiveIOS() && !navigator.standalone && !window.matchMedia('(display-mode: standalone)').matches){
                 status.textContent='Na iPhonie pełne ukrycie pasków Safari wymaga dodania strony do ekranu początkowego i uruchomienia jej z ikony.';
             }else{
-                status.textContent='Sterowanie odtwarzaczem znika po chwili bezczynności. Dotknij obrazu lub porusz myszą, aby je pokazać.';
+                status.textContent='Dotknij obrazu, aby przywrócić sterowanie.';
             }
         }
         async function stopLivePlayback(){
@@ -2415,24 +2464,37 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
         async function endLiveById(docId,ask=true){
             if(!user){setLiveAdminFeedback('Zaloguj się do panelu redakcji.',true);return;}
-            if(ask && !confirm('Zakończyć tę transmisję i usunąć ją z listy aktywnych?'))return;
+            if(ask && !confirm('Zakończyć transmisję i trwale usunąć jej wpis? Nie będzie archiwizowana.'))return;
             try{
-                await window.db.collection('liveStreams').doc(docId).update({status:'ended',endedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-                if(liveAdminCurrent?.docId===docId){liveAdminCurrent=null;document.getElementById('live-broadcast-box').style.display='none';}
                 if(livePlayback?.docId===docId)await stopLivePlayback();
-                setLiveAdminFeedback('Transmisja została zakończona.');
+                await window.db.collection('liveStreams').doc(docId).delete();
+                if(liveAdminCurrent?.docId===docId){liveAdminCurrent=null;document.getElementById('live-broadcast-box').style.display='none';}
+                setLiveAdminFeedback('Transmisja zakończona i usunięta. Nie została zapisana w archiwum.');
                 await loadAdminLiveHistory();
             }catch(e){
-                console.error(e);setLiveAdminFeedback(e.message||'Nie udało się zakończyć transmisji. Sprawdź uprawnienia Firestore.',true);
+                console.error(e);setLiveAdminFeedback(e.message||'Nie udało się usunąć transmisji. Sprawdź, czy reguły Firestore pozwalają administratorowi usuwać dokumenty liveStreams.',true);
             }
         }
         async function loadAdminLiveHistory(){
             const root=document.getElementById('admin-live-history');if(!root||!user)return;
             try{
-                const snap=await window.db.collection('liveStreams').orderBy('createdAt','desc').limit(15).get();
-                const items=snap.docs.map(d=>({id:d.id,...d.data()}));
-                root.innerHTML=items.length?items.map(s=>`<div class="live-history-item"><div><strong>${liveEscape(s.title||'Transmisja')}</strong><span>${liveEscape(s.match||'')} · ${s.status==='live'?'Na żywo':s.status==='pending'?'Oczekuje':'Zakończona'}</span></div>${s.status==='live'?`<button class="btn-sm live-end-outline" onclick="endLiveById('${liveEscape(s.id)}')">Zakończ</button>`:'<span style="color:var(--muted);">—</span>'}</div>`).join(''):'<p class="live-muted">Nie dodano jeszcze żadnej transmisji.</p>';
-            }catch(e){root.innerHTML='<p class="live-muted">Nie można pobrać historii. Sprawdź reguły kolekcji liveStreams.</p>';}
+                const collection=window.db.collection('liveStreams');
+                // Usuń stare dokumenty zakończonych transmisji utworzone przez wcześniejszą wersję.
+                const oldEnded=await collection.where('status','==','ended').get();
+                if(!oldEnded.empty){
+                    for(let i=0;i<oldEnded.docs.length;i+=450){
+                        const batch=window.db.batch();
+                        oldEnded.docs.slice(i,i+450).forEach(doc=>batch.delete(doc.ref));
+                        await batch.commit();
+                    }
+                }
+                const snap=await collection.where('status','==','live').get();
+                const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.platform==='vdo.ninja');
+                root.innerHTML=items.length?items.map(s=>`<div class="live-history-item"><div><strong>${liveEscape(s.title||'Transmisja')}</strong><span>Widoczna na stronie</span></div><button class="btn-sm live-end-outline" onclick="endLiveById('${liveEscape(s.id)}')">Zakończ i usuń</button></div>`).join(''):'<p class="live-muted">Brak aktywnych transmisji. Zakończone relacje nie są przechowywane.</p>';
+            }catch(e){
+                console.error('Nie można odświeżyć aktywnych transmisji:',e);
+                root.innerHTML='<p class="live-muted">Nie można pobrać aktywnych transmisji. Sprawdź uprawnienia odczytu i usuwania w kolekcji liveStreams.</p>';
+            }
         }
         // ==================== KONIEC MODUŁU TRANSMISJI LIVE ====================
 

@@ -78,29 +78,65 @@ Przed reprezentacją Polski kolejne spotkanie eliminacyjne. 17 listopada biało-
 
     images: [
       "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935120106_1559443802883434_1957194574490773605_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=2IQKwUTfooIQ7kNvwH0JE6o&_nc_oc=Adr-EQOvqXMwn56yHcA0AlZAEwXi44kCi9tBW0twXsGOBAue4CNNd9BT2hs6byqqsY8&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=8JVpcnMg8nIEgBEgZWrfdQ&_nc_ss=7b3a8&oh=00_AQVP3uJvZpVTe-pVT7q9b07hxTASFCstWcM01hT1dBGyRA&oe=6B2B766D",
+
       "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935783116_1559443969550084_9201057544951200326_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=vpcOXlUcoTUQ7kNvwEuKJlx&_nc_oc=Ado4vjPYp8C_ncJfyEVWE727TbpG-4N7mMxXGwu7dYwIBpJqRxP56LS23HjIDaX7-dM&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=4bZqgC10U6G_Q51EmREhpw&_nc_ss=7b3a8&oh=00_AQVq9PaqZf_Nx0qtNUGm0rryn6l5KQeSK10C9ZJDWihE-w&oe=6B2B6E25",
+
       "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935652749_1559443859550095_4321230259622803180_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=WaB4TxmzTJsQ7kNvwHUEk4m&_nc_oc=Ado4AMS-JDcIUg3ZE__EO1VHvWYjyXJiJobOUB3ZT73DVAdE050Rs-0YavIvBUxQVGY&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=LmEP6Lqst9VB8J4oFCci1g&_nc_ss=7b3a8&oh=00_AQUcuo-E5L2gaqBzjyl7hkgYrcxc_57Uz9cpkHN5EIDThA&oe=6B2B86EF",
+
       "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935271371_1559444226216725_8661248164768695445_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=8PR25Va1H88Q7kNvwH8IO8a&_nc_oc=AdoHuElITDa_8qh6eJrcBMHMukl8C280vTrFv34SVgwH4UCRyhBXrR6En8gUOL0GNSg&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=t1ou2lq17OoHdCjIFL-eoQ&_nc_ss=7b3a8&oh=00_AQVcjPKzqoVBqzdiNoMhhWsZKS-1sv12WiWh7vGx2oz4jQ&oe=6B2B91F4"
     ],
 
-{
+    featured: false,
+
+    content: `Przeworsk ponownie stał się areną międzynarodowego futbolu. W sobotę, 14 listopada 2026 roku, na Stadionie Miejskim odbyło się kolejne spotkanie drugiej rundy kwalifikacji do Mistrzostw Europy U-19. Tym razem na murawie zmierzyły się reprezentacje Luksemburga i Andory.
+
+Drugie spotkanie turnieju w Przeworsku
+
+Mecz rozpoczął się o godzinie 12:00 i był częścią turnieju kwalifikacyjnego do Mistrzostw Europy U-19 2027.
+
+Po wcześniejszym zwycięstwie Polski nad Andorą 5:0, oba zespoły przystąpiły do rywalizacji z nadzieją na zdobycie ważnych punktów.
+
+Przeworsk gospodarzem międzynarodowej piłki
+
+Stadion Miejski w Przeworsku po raz kolejny gościł młodzieżowe reprezentacje narodowe. Organizacja turnieju to ważne wydarzenie dla miasta i całego regionu Podkarpacia.
+
+Kolejne spotkanie już w Leżajsku
+
+Przed nami ostatni mecz polskiej reprezentacji w tej rundzie kwalifikacji. We wtorek, 17 listopada, Polska U-19 zmierzy się z Luksemburgiem na Stadionie Miejskim w Leżajsku.
+
+Zwycięstwo zapewni biało-czerwonym awans do ostatniej fazy kwalifikacji.
+
+Informacje o spotkaniu
+
+Luksemburg U-19 – Andora U-19
+Data: 14 listopada 2026 roku
+Godzina: 12:00
+Stadion: Stadion Miejski w Przeworsku
+Rozgrywki: Kwalifikacje do Mistrzostw Europy U-19 2027
+
+Wynik i strzelcy bramek zostaną uzupełnieni po potwierdzeniu oficjalnego protokołu spotkania.`
+  },
+
+  {
     id: "liga-halowa-tryńcza-2026-2027",
     title: "18 drużyn, jeden cel – zwycięstwo! Liga Halowa w Tryńczy wystartowała",
     label: "Liga Halowa",
     date: "2026-11-29",
-    excerpt: "W niedzielę, 29 listopada, ruszył sezon 2026/2027 Ligi Halowej w Tryńczy. Do rozgrywek przystąpiło 18 drużyn, a pierwsza kolejka przyniosła początek walki o ligowe zwycięstwo.",
+    excerpt: "W niedzielę, 29 listopada, ruszył sezon 2026/2027 Ligi Halowej w Tryńczy. Do rozgrywek przystąpiło 18 drużyn, a pierwsza kolejka rozpoczęła walkę o ligowe zwycięstwo.",
     author: "Redakcja Strefy Gola",
+
     image: "",
     images: [],
+
     featured: false,
 
     content: `Piłkarskie emocje wróciły do Tryńczy! W niedzielę, 29 listopada 2026 roku, w Hali Sportowej rozpoczął się nowy sezon Ligi Halowej 2026/2027. Do rywalizacji przystąpiło aż 18 drużyn, które rozpoczęły walkę o ligowe punkty i końcowy triumf.
 
 18 drużyn rozpoczyna walkę!
 
-Tegoroczna edycja zapowiada się bardzo ciekawie. Na parkiecie zobaczymy zarówno dobrze znane lokalne zespoły, jak i drużyny, które będą chciały pokazać się z jak najlepszej strony.
+W tegorocznej edycji zobaczymy 18 zespołów. Wśród nich są drużyny dobrze znane lokalnym kibicom, a także ekipy, które będą chciały pokazać się z jak najlepszej strony.
 
-W sezonie 2026/2027 występują:
+Oto pełna lista uczestników sezonu 2026/2027:
 
 1. 18 Brygada Zmotoryzowana
 2. KS Szówsko
@@ -121,9 +157,9 @@ W sezonie 2026/2027 występują:
 17. KS Dwójka Jarosław
 18. Zorza Jagiełła Młodzi
 
-Pierwsza kolejka – tak wyglądał terminarz!
+Pierwsza kolejka – dziewięć spotkań na początek!
 
-Inauguracyjna seria spotkań rozpoczęła się o godzinie 13:00. Kibice mogli zobaczyć dziewięć pojedynków:
+Inauguracyjna kolejka odbyła się 29 listopada. Pierwsze mecze rozpoczęły się o godzinie 13:00, a w planie znalazło się dziewięć pojedynków:
 
 13:00 – 18 Brygada Zmotoryzowana – KS Szówsko
 13:35 – Byłe do Piątku – Wólczanka Wólka Pełkińska
@@ -135,17 +171,19 @@ Inauguracyjna seria spotkań rozpoczęła się o godzinie 13:00. Kibice mogli zo
 17:05 – 3BSP – Wólka Team
 17:40 – KS Dwójka Jarosław – Zorza Jagiełła Młodzi
 
-Przed nami cały sezon emocji!
+Kto zostanie mistrzem?
 
-To dopiero początek rywalizacji. Przed wszystkimi drużynami kolejne spotkania, walka o punkty i miejsce w ligowej tabeli. Kto okaże się najlepszy i sięgnie po zwycięstwo w Tryńczy? O tym przekonamy się w kolejnych tygodniach!
+Przed nami wiele tygodni rywalizacji. Każda drużyna będzie chciała zdobywać punkty i piąć się w ligowej tabeli. Nie zabraknie walki o zwycięstwa, bramek i emocji do samego końca.
 
-Strefa Gola będzie śledzić rozgrywki i informować o wynikach, tabeli oraz najważniejszych wydarzeniach Ligi Halowej.
+Kto okaże się najlepszy w sezonie 2026/2027? Odpowiedź poznamy dopiero po zakończeniu rozgrywek!
+
+Strefa Gola będzie śledzić Ligę Halową w Tryńczy i informować o wynikach spotkań, tabeli oraz najważniejszych wydarzeniach.
 
 Informacje o rozgrywkach
 
 Rozgrywki: Liga Halowa w Tryńczy
 Sezon: 2026/2027
-Start: 29 listopada 2026 roku
+Data inauguracji: 29 listopada 2026 roku
 Liczba drużyn: 18
 Pierwsza kolejka: 9 spotkań
 Miejsce: Hala Sportowa w Tryńczy

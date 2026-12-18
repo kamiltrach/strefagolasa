@@ -74,44 +74,82 @@ Przed reprezentacją Polski kolejne spotkanie eliminacyjne. 17 listopada biało-
     excerpt: "Stadion Miejski w Przeworsku ponownie gościł międzynarodowy futbol. W ramach kwalifikacji do Mistrzostw Europy U-19 zmierzyły się reprezentacje Luksemburga i Andory.",
     author: "Redakcja Strefy Gola",
 
-    image: "https://przeworsk.um.gov.pl/wp-content/uploads/2026/11/x24.jpg.pagespeed.ic.d7_TSmlhoQ.jpg",
+    image: "https://scontent-ber1-1.xx.fbcdn.net/v/t39.99422-6/925926104_1520017856908201_7616347665557964256_n.png?stp=dst-jpg_tt6&cstp=mx1024x1535&ctp=p526x296&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=0HyRvYFaFyAQ7kNvwHbc8Sd&_nc_oc=AdrBrbVSI3pqVhDWRxEzJ8emdzqZskLtGEb8VN6-Wtj8NpJyRZdWgMmhRO1-ie0JaYE&_nc_zt=14&_nc_ht=scontent-ber1-1.xx&_nc_gid=YNJ7UWS9CReeMbFPUv6caA&_nc_ss=7b3a8&oh=00_AQWByrZJYPamC2Dpkm5Iwyw2wah6RUAm51odHckfRvJfrA&oe=6B2B7543",
 
     images: [
-      "https://przeworsk.um.gov.pl/wp-content/uploads/2026/11/x24.jpg.pagespeed.ic.d7_TSmlhoQ.jpg",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTwyCi_ahzFdvT8NPsk-9_jWhIV3i9F6pfggxO29tWsKA&s=10",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRT4v79jt6gFGe3Sw6Vn4nszHUmJRQaUgB_S_zcWkYZIA&s=10",
-      "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRc0PsSe-lVA7IIsupQuZDwXa69vt-z_sLrvapYiK8KQw&s"
+      "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935120106_1559443802883434_1957194574490773605_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=105&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=2IQKwUTfooIQ7kNvwH0JE6o&_nc_oc=Adr-EQOvqXMwn56yHcA0AlZAEwXi44kCi9tBW0twXsGOBAue4CNNd9BT2hs6byqqsY8&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=8JVpcnMg8nIEgBEgZWrfdQ&_nc_ss=7b3a8&oh=00_AQVP3uJvZpVTe-pVT7q9b07hxTASFCstWcM01hT1dBGyRA&oe=6B2B766D",
+      "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935783116_1559443969550084_9201057544951200326_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=vpcOXlUcoTUQ7kNvwEuKJlx&_nc_oc=Ado4vjPYp8C_ncJfyEVWE727TbpG-4N7mMxXGwu7dYwIBpJqRxP56LS23HjIDaX7-dM&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=4bZqgC10U6G_Q51EmREhpw&_nc_ss=7b3a8&oh=00_AQVq9PaqZf_Nx0qtNUGm0rryn6l5KQeSK10C9ZJDWihE-w&oe=6B2B6E25",
+      "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935652749_1559443859550095_4321230259622803180_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=WaB4TxmzTJsQ7kNvwHUEk4m&_nc_oc=Ado4AMS-JDcIUg3ZE__EO1VHvWYjyXJiJobOUB3ZT73DVAdE050Rs-0YavIvBUxQVGY&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=LmEP6Lqst9VB8J4oFCci1g&_nc_ss=7b3a8&oh=00_AQUcuo-E5L2gaqBzjyl7hkgYrcxc_57Uz9cpkHN5EIDThA&oe=6B2B86EF",
+      "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/935271371_1559444226216725_8661248164768695445_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=8PR25Va1H88Q7kNvwH8IO8a&_nc_oc=AdoHuElITDa_8qh6eJrcBMHMukl8C280vTrFv34SVgwH4UCRyhBXrR6En8gUOL0GNSg&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=t1ou2lq17OoHdCjIFL-eoQ&_nc_ss=7b3a8&oh=00_AQVcjPKzqoVBqzdiNoMhhWsZKS-1sv12WiWh7vGx2oz4jQ&oe=6B2B91F4"
     ],
 
+{
+    id: "liga-halowa-tryńcza-2026-2027",
+    title: "18 drużyn, jeden cel – zwycięstwo! Liga Halowa w Tryńczy wystartowała",
+    label: "Liga Halowa",
+    date: "2026-11-29",
+    excerpt: "W niedzielę, 29 listopada, ruszył sezon 2026/2027 Ligi Halowej w Tryńczy. Do rozgrywek przystąpiło 18 drużyn, a pierwsza kolejka przyniosła początek walki o ligowe zwycięstwo.",
+    author: "Redakcja Strefy Gola",
+    image: "",
+    images: [],
     featured: false,
 
-    content: `Przeworsk ponownie stał się areną międzynarodowego futbolu. W sobotę, 14 listopada 2026 roku, na Stadionie Miejskim odbyło się kolejne spotkanie drugiej rundy kwalifikacji do Mistrzostw Europy U-19. Tym razem na murawie zmierzyły się reprezentacje Luksemburga i Andory.
+    content: `Piłkarskie emocje wróciły do Tryńczy! W niedzielę, 29 listopada 2026 roku, w Hali Sportowej rozpoczął się nowy sezon Ligi Halowej 2026/2027. Do rywalizacji przystąpiło aż 18 drużyn, które rozpoczęły walkę o ligowe punkty i końcowy triumf.
 
-Drugie spotkanie turnieju w Przeworsku
+18 drużyn rozpoczyna walkę!
 
-Mecz rozpoczął się o godzinie 12:00 i był częścią turnieju kwalifikacyjnego do Mistrzostw Europy U-19 2027.
+Tegoroczna edycja zapowiada się bardzo ciekawie. Na parkiecie zobaczymy zarówno dobrze znane lokalne zespoły, jak i drużyny, które będą chciały pokazać się z jak najlepszej strony.
 
-Po wcześniejszym zwycięstwie Polski nad Andorą 5:0, oba zespoły przystąpiły do rywalizacji z nadzieją na zdobycie ważnych punktów.
+W sezonie 2026/2027 występują:
 
-Przeworsk gospodarzem międzynarodowej piłki
+1. 18 Brygada Zmotoryzowana
+2. KS Szówsko
+3. Byłe do Piątku
+4. Wólczanka Wólka Pełkińska
+5. Wisłoczanka Tryńcza
+6. OSP Grodzisko Dolne
+7. Wisłoczanka Juniorzy
+8. KG Dębnianka Squad
+9. Działka Team
+10. Zatorze Wólka Małkowa
+11. Wisłosania
+12. Huragan Gniewczyna Juniorzy
+13. Męczy nas Piłka
+14. San Gorzyce
+15. 3BSP
+16. Wólka Team
+17. KS Dwójka Jarosław
+18. Zorza Jagiełła Młodzi
 
-Stadion Miejski w Przeworsku po raz kolejny gościł młodzieżowe reprezentacje narodowe. Organizacja turnieju to ważne wydarzenie dla miasta i całego regionu Podkarpacia.
+Pierwsza kolejka – tak wyglądał terminarz!
 
-Kolejne spotkanie już w Leżajsku
+Inauguracyjna seria spotkań rozpoczęła się o godzinie 13:00. Kibice mogli zobaczyć dziewięć pojedynków:
 
-Przed nami ostatni mecz polskiej reprezentacji w tej rundzie kwalifikacji. We wtorek, 17 listopada, Polska U-19 zmierzy się z Luksemburgiem na Stadionie Miejskim w Leżajsku.
+13:00 – 18 Brygada Zmotoryzowana – KS Szówsko
+13:35 – Byłe do Piątku – Wólczanka Wólka Pełkińska
+14:10 – Wisłoczanka Tryńcza – OSP Grodzisko Dolne
+14:45 – Wisłoczanka Juniorzy – KG Dębnianka Squad
+15:20 – Działka Team – Zatorze Wólka Małkowa
+15:55 – Wisłosania – Huragan Gniewczyna Juniorzy
+16:30 – Męczy nas Piłka – San Gorzyce
+17:05 – 3BSP – Wólka Team
+17:40 – KS Dwójka Jarosław – Zorza Jagiełła Młodzi
 
-Zwycięstwo zapewni biało-czerwonym awans do ostatniej fazy kwalifikacji.
+Przed nami cały sezon emocji!
 
-Informacje o spotkaniu
+To dopiero początek rywalizacji. Przed wszystkimi drużynami kolejne spotkania, walka o punkty i miejsce w ligowej tabeli. Kto okaże się najlepszy i sięgnie po zwycięstwo w Tryńczy? O tym przekonamy się w kolejnych tygodniach!
 
-Luksemburg U-19 – Andora U-19
-Data: 14 listopada 2026 roku
-Godzina: 12:00
-Stadion: Stadion Miejski w Przeworsku
-Rozgrywki: Kwalifikacje do Mistrzostw Europy U-19 2027
+Strefa Gola będzie śledzić rozgrywki i informować o wynikach, tabeli oraz najważniejszych wydarzeniach Ligi Halowej.
 
-Wynik i strzelcy bramek zostaną uzupełnieni po potwierdzeniu oficjalnego protokołu spotkania.`
+Informacje o rozgrywkach
+
+Rozgrywki: Liga Halowa w Tryńczy
+Sezon: 2026/2027
+Start: 29 listopada 2026 roku
+Liczba drużyn: 18
+Pierwsza kolejka: 9 spotkań
+Miejsce: Hala Sportowa w Tryńczy
+Godzina rozpoczęcia: 13:00`
   }
 ];
 

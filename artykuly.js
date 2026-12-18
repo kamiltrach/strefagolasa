@@ -131,7 +131,7 @@ Wynik i strzelcy bramek zostaną uzupełnieni po potwierdzeniu oficjalnego proto
     author: "Redakcja Strefy Gola",
 
     // GŁÓWNE ZDJĘCIE ARTYKUŁU
-    image: "https://scontent-ber1-1.xx.fbcdn.net/v/t39.99422-6/925926104_1520017856908201_7616347665557964256_n.png?stp=dst-jpg_tt6&cstp=mx1024x1535&ctp=p526x296&_nc_cat=111&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=0HyRvYFaFyAQ7kNvwHbc8Sd&_nc_oc=AdrBrbVSI3pqVhDWRxEzJ8emdzqZskLtGEb8VN6-Wtj8NpJyRZdWgMmhRO1-ie0JaYE&_nc_zt=14&_nc_ht=scontent-ber1-1.xx&_nc_gid=YNJ7UWS9CReeMbFPUv6caA&_nc_ss=7b3a8&oh=00_AQWByrZJYPamC2Dpkm5Iwyw2wah6RUAm51odHckfRvJfrA&oe=6B2B7543",
+    image: "https://scontent-ber1-1.xx.fbcdn.net/v/t39.30808-6/932228126_1566201055541042_691265999130156536_n.jpg?stp=dst-jpg_tt6&cstp=mx2048x1536&ctp=s2048x1536&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=833d8c&_nc_ohc=eWaiek9Dr40Q7kNvwGu15va&_nc_oc=AdrRlnkHkZL9O4R5dhdB9QWHvaOMFzPKjfYjW3tzs9V5gvfouDB8Sc8ES4xN1msurJg&_nc_zt=23&_nc_ht=scontent-ber1-1.xx&_nc_gid=d_wNXbUzRhBBqFz2Nu1r_Q&_nc_ss=7b3a8&oh=00_AQXjmAwA7XsXNCferqVyrYHqoMOz2rvlXHCujxXDmW06MA&oe=6B2B8D99",
 
     // GALERIA ZDJĘĆ LIGI HALOWEJ
     images: [

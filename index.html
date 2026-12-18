@@ -386,8 +386,13 @@
         .news-category-detail{display:inline-block;background:var(--green);color:var(--navy);padding:5px 10px;border-radius:5px;font-size:.68rem;font-weight:900;text-transform:uppercase}
         .article-lead{font-size:1.08rem;color:var(--muted);margin:0 0 12px}
         .article-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:20px 0}
-        .article-gallery img{width:100%;height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--border)}
-        .article-content{color:var(--white);line-height:1.85;font-size:.98rem}
+        .article-gallery img{width:100%;height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--border)}
+        .article-content{color:var(--white);line-height:1.85;font-size:.98rem;white-space:normal;overflow-wrap:anywhere}
+        .article-content.collapsed{max-height:9.2em;overflow:hidden;position:relative}
+        .article-content.collapsed:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2.8em;background:linear-gradient(transparent,var(--navy));pointer-events:none}
+        .article-expand{display:inline-block;margin:7px 0 16px;padding:0;border:0;background:transparent;color:var(--green);font-weight:800;font-size:.88rem;cursor:pointer}
+        .article-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+        @media(max-width:700px){.article-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
         /* Powiększanie zdjęć w artykułach */
         .article-gallery img{cursor:zoom-in}
         .article-lightbox{display:none;position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.94);align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
@@ -396,7 +401,7 @@
         .article-lightbox-close{position:absolute;top:18px;right:22px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:1.8rem;line-height:1}
         @media(max-width:600px){.article-lightbox{padding:10px}.article-lightbox img{max-width:100%;max-height:90vh}.article-lightbox-close{top:calc(10px + env(safe-area-inset-top,0px));right:12px}}
         @media(max-width:850px){.home-news-grid,.news-layout{grid-template-columns:repeat(2,minmax(0,1fr))}}
-        @media(max-width:560px){.home-news-grid,.news-layout{grid-template-columns:1fr}.news-card-image,.news-card-featured .news-card-image{height:205px}.article-gallery{grid-template-columns:1fr}.article-gallery img{height:220px}.news-heading h1{font-size:1.8rem}}
+        @media(max-width:560px){.home-news-grid,.news-layout{grid-template-columns:1fr}.news-card-image,.news-card-featured .news-card-image{height:205px}.article-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.article-gallery img{height:170px}.news-heading h1{font-size:1.8rem}}
     
 
         /* Tabele mobilne: cała tabela mieści się na ekranie bez przewijania w bok */
@@ -1117,7 +1122,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                             <input type="text" id="p-excerpt" placeholder="Krótki opis aktualności">
                             <input type="text" id="p-author" placeholder="Autor (np. Redakcja Strefy Gola)">
                             <input type="url" id="p-image" placeholder="Główne zdjęcie – pełny link https://...">
-                            <textarea id="p-images" placeholder="Dodatkowe zdjęcia – wklej linki, każdy w osobnej linii"></textarea>
+                            <textarea id="p-images" placeholder="Dodatkowe zdjęcia – wklej linki HTTPS, każdy w osobnej linii (łącznie maks. 30 zdjęć)"></textarea>
                             <textarea id="p-content" placeholder="Treść aktualności..."></textarea>
                             <label style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.85rem;margin:10px 0 14px;"><input type="checkbox" id="p-featured" style="width:auto;margin:0;"> Wyróżnij aktualność na stronie głównej</label>
                             <button class="btn" onclick="savePost()">Zapisz aktualność</button>
@@ -2007,7 +2012,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
         function articleImages(p){
             const list=Array.isArray(p.images)?p.images:[];
-            return [p.image,...list].filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,8);
+            return [p.image,...list].filter((v,i,a)=>v&&a.indexOf(v)===i).slice(0,30);
         }
         function articleCard(p,idx,featured=false,source='posts'){
             const image=articleImages(p)[0];
@@ -2062,17 +2067,27 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         function openContentModal(p){
             if(!p)return;
             const imgs=articleImages(p),body=document.getElementById('post-modal-body');
+            const fullText=String(p.content||'');
+            const needsExpand=fullText.length>420 || fullText.split(/\r?\n/).length>6;
             body.innerHTML=`<article class="article-detail">
                 <div class="news-category-detail">${articleText(p.label||p.category||'Aktualności')}</div>
                 <h1>${articleText(p.title||'')}</h1>
                 ${p.excerpt?`<p class="article-lead">${articleText(p.excerpt)}</p>`:''}
                 <div class="article-byline">${articleText(articleDate(p))}${p.author?' • '+articleText(p.author):''}</div>
+                <div class="article-content ${needsExpand?'collapsed':''}" id="article-text-content">${articleText(fullText).replace(/\n/g,'<br>')}</div>
+                ${needsExpand?'<button class="article-expand" type="button" onclick="toggleArticleText(this)">Zobacz więcej</button>':''}
                 ${imgs.length?`<div class="article-gallery">${imgs.map(url=>articleImage(url,p.title)).join('')}</div>`:''}
-                <div class="article-content">${articleText(p.content||'').replace(/\n/g,'<br>')}</div>
             </article>`;
             document.getElementById('post-modal').classList.add('active');
         }
         function closePostModal(){document.getElementById('post-modal').classList.remove('active');}
+
+        function toggleArticleText(button){
+            const content=document.getElementById('article-text-content');
+            if(!content)return;
+            const expanded=content.classList.toggle('collapsed')===false;
+            button.textContent=expanded?'Zobacz mniej':'Zobacz więcej';
+        }
 
         function openArticleImage(img){
             if(!img || !img.src) return;
@@ -3401,11 +3416,14 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         async function savePost(){
             if(!user){alert('Zaloguj się do panelu redakcji.');return;}
             const id=document.getElementById('p-id').value;
-            const images=document.getElementById('p-images').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            const rawImages=document.getElementById('p-images').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            const mainImage=document.getElementById('p-image').value.trim();
+            const images=rawImages.slice(0,mainImage?29:30);
+            if(rawImages.length>images.length)alert('Można dodać maksymalnie 30 zdjęć łącznie z głównym zdjęciem. Nadmiarowe linki pominięto.');
             const data={
                 title:document.getElementById('p-title').value.trim(),label:document.getElementById('p-label').value,
                 excerpt:document.getElementById('p-excerpt').value.trim(),author:document.getElementById('p-author').value.trim(),
-                image:document.getElementById('p-image').value.trim(),images,featured:document.getElementById('p-featured').checked,
+                image:mainImage,images,featured:document.getElementById('p-featured').checked,
                 content:document.getElementById('p-content').value.trim(),date:firebase.firestore.FieldValue.serverTimestamp()
             };
             if(!data.title||!data.content){alert('Uzupełnij tytuł i treść artykułu.');return;}

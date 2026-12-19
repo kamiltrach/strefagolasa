@@ -14,7 +14,7 @@
 window.FILMY = [
   {
     id: "film-001",
-    title: "Podsmuowanie Kolejek Lig Podkrarpackich",
+    title: "Podsumowanie Kolejek Lig Podkrarpackich",
     age: "12+", // dozwolone wartości: "7+", "12+", "16+", "18+"
     year: 2026,
     thumbnail: "https://i9.ytimg.com/vi/GSnMPn3GiKM/mqdefault.jpg?v=6a9fd27c&sqp=CLCSmtkG&rs=AOn4CLBvldEZafEHH2kuvOCxrW8UHD6O6g",

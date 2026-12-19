@@ -26,7 +26,7 @@ window.FILMY = [
     thumbnail: "https://i9.ytimg.com/vi/BvCSKgt8HEA/mqdefault.jpg?v=6b26b5f9&sqp=CLjrmtkG&rs=AOn4CLAS3WKT_TRR4aQKaMYWMC3EPsh9qA", // link do miniatury
     description: "",
     duration: "",
-    releaseAt: "2026-01-04T16:00:00", // null = dostępny od razu
+    releaseAt: "2027-01-04T16:00:00", // null = dostępny od razu
     status: "premiere", // "premiere", "soon" albo "normal"
     removeAt: null, // null = nie znika automatycznie
     playbackUrl: "https://files.catbox.moe/pii9vx.mp4",

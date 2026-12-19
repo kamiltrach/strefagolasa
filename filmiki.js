@@ -29,7 +29,7 @@ window.FILMY = [
     releaseAt: "2026-01-04T16:00:00", // null = dostępny od razu
     status: "premiere", // "premiere", "soon" albo "normal"
     removeAt: null, // null = nie znika automatycznie
-    playbackUrl: "", // bezpośredni link do pliku MP4
+    playbackUrl: "https://files.catbox.moe/pii9vx.mp4",
     embed: "video"
   }
 ];

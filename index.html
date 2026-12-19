@@ -1530,7 +1530,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             }
         }
         function openRouteFromUrl(){
-            const parts=decodeURIComponent(location.pathname).replace(/^\\/+|\\/+$/g,'').split('/').filter(Boolean);
+            const parts=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);
             let section='home', league=null;
             if(parts.length){
                 const first=parts[0];

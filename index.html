@@ -1478,7 +1478,80 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             home:false, matches:false, table:false, stats:false, posts:false, articles:false, films:false
         };
 
-        function go(id){
+        // Przyjazne adresy URL dla każdej sekcji i wybranej ligi.
+        const sectionSlugs = {
+            home:'', matches:'rozgrywki', table:'tabela', stats:'statystyki',
+            streams:'transmisja', films:'filmy', posts:'aktualnosci',
+            articles:'artykuly', contact:'kontakt'
+        };
+        const leagueSlugs = {
+            iv_liga:'iv-liga',
+            okr_jaroslaw:'okregowka-jaroslaw', okr_krosno:'okregowka-krosno',
+            okr_rzeszow:'okregowka-rzeszow', okr_debica:'okregowka-debica',
+            okr_stalowa:'okregowka-stalowa-wola',
+            a_przeworsk:'a-klasa-przeworsk', a_jaroslaw:'a-klasa-jaroslaw',
+            a_rzeszow:'a-klasa-rzeszow', a_debica:'a-klasa-debica',
+            a_krosno_1:'a-klasa-krosno-1', a_krosno_2:'a-klasa-krosno-2',
+            a_krosno_3:'a-klasa-krosno-3', a_lancut:'a-klasa-lancut',
+            a_mielec:'a-klasa-mielec', a_stalowa_1:'a-klasa-stalowa-wola-1',
+            a_stalowa_2:'a-klasa-stalowa-wola-2',
+            b_przeworsk:'b-klasa-przeworsk', b_jaroslaw:'b-klasa-jaroslaw',
+            b_rzeszow:'b-klasa-rzeszow', b_debica_1:'b-klasa-debica-1',
+            b_debica_2:'b-klasa-debica-2', b_krosno_1:'b-klasa-krosno-1',
+            b_krosno_2:'b-klasa-krosno-2', b_krosno_3:'b-klasa-krosno-3',
+            b_krosno_4:'b-klasa-krosno-4', b_krosno_5:'b-klasa-krosno-5',
+            b_lancut_1:'b-klasa-lancut-1', b_lancut_2:'b-klasa-lancut-2',
+            b_mielec_1:'b-klasa-mielec-1', b_mielec_2:'b-klasa-mielec-2',
+            b_kolbuszowa:'b-klasa-kolbuszowa', b_stalowa_1:'b-klasa-stalowa-wola-1',
+            b_stalowa_2:'b-klasa-stalowa-wola-2', b_stalowa_3:'b-klasa-stalowa-wola-3'
+        };
+        const slugLeagues = Object.fromEntries(Object.entries(leagueSlugs).map(([k,v])=>[v,k]));
+        function updatePrettyUrl(section, league=null, replace=false){
+            let path='/' + (sectionSlugs[section] || section);
+            if(league && leagueSlugs[league] && ['matches','table','stats'].includes(section))
+                path += '/' + leagueSlugs[league];
+            if(path==='/' || path==='/home') path='/';
+            try{ history[replace?'replaceState':'pushState']({section,league},'',path); }catch(e){}
+        }
+        function routeLeagueSelect(section, league){
+            const wrap=document.getElementById(section+'-sub');
+            if(!wrap || !league) return;
+            const group=league.startsWith('a_')?'a':league.startsWith('b_')?'b':'okr';
+            const target=wrap.querySelector('.grp-'+group);
+            if(target){
+                wrap.querySelectorAll('.grp-okr,.grp-a,.grp-b,.grp-halowa').forEach(el=>el.style.display='none');
+                target.style.display='flex';
+                const select=target.querySelector('.league-picker-select');
+                if(select) select.value=league;
+                const tabs=wrap.querySelectorAll('.grp-tab');
+                tabs.forEach(b=>b.classList.remove('active'));
+                const tab=[...tabs].find(b=>b.getAttribute('onclick')?.includes("'"+group+"'"));
+                if(tab)tab.classList.add('active');
+            }
+        }
+        function openRouteFromUrl(){
+            const parts=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);
+            let section='home', league=null;
+            if(parts.length){
+                const first=parts[0];
+                section=Object.keys(sectionSlugs).find(k=>sectionSlugs[k]===first)||first;
+                if(first==='rozgrywki')section='matches';
+                if(first==='tabela')section='table';
+                if(first==='statystyki')section='stats';
+                if(parts[1]) league=slugLeagues[parts[1]]||null;
+            }
+            if(!document.getElementById(section)) section='home';
+            go(section,false);
+            if(league && ['matches','table','stats'].includes(section)){
+                routeLeagueSelect(section,league);
+                if(section==='matches')filterM(league,null);
+                else if(section==='table')loadTable(league,null);
+                else loadStats(league,null);
+            }
+        }
+        window.addEventListener('popstate',()=>openRouteFromUrl());
+
+        function go(id, updateUrl=true){
             if(id!=='streams' && typeof stopLivePlayback==='function') stopLivePlayback();
             document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
             document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
@@ -1486,6 +1559,15 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const section=document.getElementById(id);
             if(!section) return;
             section.classList.add('active');
+            if(updateUrl){
+                let routeLeague=null;
+                if(['matches','table','stats'].includes(id)){
+                    const wrap=document.getElementById(id+'-sub');
+                    const sel=wrap?.querySelector('.league-picker-select');
+                    routeLeague=sel?.value||null;
+                }
+                updatePrettyUrl(id,routeLeague);
+            }
 
             const activeTab=[...document.querySelectorAll('.tab')].find(b=>b.getAttribute('onclick')===`go('${id}')`);
             if(activeTab) activeTab.classList.add('active');
@@ -1739,6 +1821,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         function filterM(league,btn){
+            updatePrettyUrl("matches",league);
             curFilter=league;
             if(btn){document.querySelectorAll('#matches-sub .sub-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
             applyFilter();
@@ -1887,6 +1970,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         async function loadTable(league,btn){
+            if(league) updatePrettyUrl("table",league);
             if(btn){
                 document.querySelectorAll('#table-sub .sub-tab').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -1964,6 +2048,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         async function loadStats(league, btn){
+            if(league) updatePrettyUrl("stats",league);
             if(btn){
                 document.querySelectorAll('#stats-sub .sub-tab').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -3690,6 +3775,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
 
         // Wymuszone ładowanie już przy wejściu na stronę.
         window.addEventListener('load', preloadSiteData);
+        // Otwórz sekcję wskazaną przez adres URL po załadowaniu skryptów.
+        openRouteFromUrl();
 
     </script>
 </body>

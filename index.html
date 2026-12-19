@@ -1256,15 +1256,15 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         <div class="footer-bottom">© 2026 Strefa Gola - Podkarpacie. Wszelkie prawa zastrzeżone.</div>
     </footer>
 
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js">    window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js">    window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js">    window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
-    <script src="firebase-config.js">    window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
-    <script>window.ARTYKULY_FILE_LOADED = false;    window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>window.ARTYKULY_FILE_LOADED = false;</script>
     <script src="./artykuly.js"
             onload="window.ARTYKULY_FILE_LOADED = Array.isArray(window.ARTYKULY);"
-            onerror="(function(){var fallback=document.createElement('script');fallback.src='./StrefaGola-artykuly.js';fallback.onload=function(){window.ARTYKULY_FILE_LOADED=Array.isArray(window.ARTYKULY);};fallback.onerror=function(){window.ARTYKULY_FILE_LOADED=false;};document.head.appendChild(fallback);})()">    window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
-    <script src="./filmiki.js">    window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
+            onerror="(function(){var fallback=document.createElement('script');fallback.src='./StrefaGola-artykuly.js';fallback.onload=function(){window.ARTYKULY_FILE_LOADED=Array.isArray(window.ARTYKULY);};fallback.onerror=function(){window.ARTYKULY_FILE_LOADED=false;};document.head.appendChild(fallback);})()"></script>
+    <script src="./filmiki.js"></script>
 
     <script>
         // PAMIĘTAJ: Aby dane A-klas i B-klas zapisywały się w drugiej bazie danych Firebase, 
@@ -1478,7 +1478,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             home:false, matches:false, table:false, stats:false, posts:false, articles:false, films:false
         };
 
-
         // Przyjazne adresy URL dla każdej sekcji i wybranej ligi.
         const sectionSlugs = {
             home:'', matches:'rozgrywki', table:'tabela', stats:'statystyki',
@@ -1564,12 +1563,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 let routeLeague=null;
                 if(['matches','table','stats'].includes(id)){
                     const wrap=document.getElementById(id+'-sub');
-                    const sel=wrap?.querySelector('.league-picker[style*="display: flex"] .league-picker-select, .league-picker:not([style*="display: none"]) .league-picker-select');
+                    const sel=wrap?.querySelector('.league-picker-select');
                     routeLeague=sel?.value||null;
                 }
                 updatePrettyUrl(id,routeLeague);
             }
-
 
             const activeTab=[...document.querySelectorAll('.tab')].find(b=>b.getAttribute('onclick')===`go('${id}')`);
             if(activeTab) activeTab.classList.add('active');
@@ -1823,7 +1821,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         function filterM(league,btn){
-            curFilter=league;\n            updatePrettyUrl('matches',league);
+            updatePrettyUrl("matches",league);
+            curFilter=league;
             if(btn){document.querySelectorAll('#matches-sub .sub-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
             applyFilter();
         }
@@ -1970,7 +1969,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             }
         }
 
-        async function loadTable(league,btn){\n            if(league) updatePrettyUrl('table',league);
+        async function loadTable(league,btn){
+            if(league) updatePrettyUrl("table",league);
             if(btn){
                 document.querySelectorAll('#table-sub .sub-tab').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -2048,6 +2048,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         async function loadStats(league, btn){
+            if(league) updatePrettyUrl("stats",league);
             if(btn){
                 document.querySelectorAll('#stats-sub .sub-tab').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -3774,7 +3775,9 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
 
         // Wymuszone ładowanie już przy wejściu na stronę.
         window.addEventListener('load', preloadSiteData);
+        // Otwórz sekcję wskazaną przez adres URL po załadowaniu skryptów.
+        openRouteFromUrl();
 
-        window.addEventListener('DOMContentLoaded',()=>openRouteFromUrl());\n</script>
+    </script>
 </body>
 </html>

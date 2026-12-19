@@ -567,12 +567,9 @@
         .film-player-frame{aspect-ratio:16/9;background:#000;position:relative;overflow:hidden}
         .film-player-frame video{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain;color-scheme:dark}
         .film-player-frame iframe{width:100%;height:100%;border:0;display:block}
-        /* Odtwarzacz: zwykły kontener względny jest stabilniejszy w mobilnym Safari. */
-        .sg-player{position:relative;width:100%;height:100%;min-height:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-        .sg-player video{display:block;width:100%;height:100%;min-height:0;object-fit:contain;background:#000}
+        .sg-player{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
+        .sg-player video{width:100%;height:100%;object-fit:contain}
         .sg-player-brand{position:absolute;top:14px;left:15px;z-index:3;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:9px;background:rgba(11,22,44,.88);border:1px solid rgba(126,211,33,.45);color:#fff;font-size:12px;font-weight:900;letter-spacing:.3px;pointer-events:none}
-        .sg-mobile-play{display:none;position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);align-items:center;justify-content:center;gap:10px;min-width:145px;min-height:54px;padding:12px 19px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(126,211,33,.97);color:#102018;font-size:15px;font-weight:900;box-shadow:0 8px 28px rgba(0,0,0,.45);touch-action:manipulation;-webkit-appearance:none;appearance:none}
-        .sg-player.is-playing .sg-mobile-play{display:none}
         .sg-player-brand img{width:25px;height:25px;object-fit:contain}
         .sg-player-controls{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:38px 15px 13px;background:linear-gradient(transparent,rgba(0,0,0,.92));display:flex;align-items:center;gap:11px;color:#fff}
         .sg-player-controls button{border:0;background:transparent;color:#fff;cursor:pointer;font-size:17px;padding:5px}
@@ -581,17 +578,13 @@
         .sg-player-time{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
         .sg-player-volume{width:76px}
         .sg-player-error{position:absolute;z-index:5;inset:auto 15px 70px;text-align:center;color:#fff;background:rgba(130,20,20,.88);padding:10px;border-radius:8px;font-size:13px}
-        @media(max-width:600px), (pointer:coarse){
-            .film-player-overlay{padding:0;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
-            .film-player-box{width:100%;max-width:100%;margin:auto 0;border-radius:0;max-height:100dvh;overflow:hidden}
-            .film-player-frame{width:100%;height:auto;aspect-ratio:16/9;min-height:0}
-            .sg-player{position:relative;width:100%;height:100%;min-height:0}
+        @media(max-width:600px){
             .sg-player-brand{top:8px;left:8px;font-size:10px;padding:5px 8px}
             .sg-player-brand img{width:21px;height:21px}
             .sg-player-controls{display:none}
-            .sg-player video{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000}
-            .sg-mobile-play{display:flex}
+            .sg-player video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000}
             .sg-player-error{inset:auto 10px 12px;padding:12px;font-size:12px;line-height:1.45}
+            .sg-player-error a{display:block;margin-top:8px;color:#a7ef62;text-decoration:underline;font-weight:800}
         }
         .sg-player-error a{color:#a7ef62;text-decoration:underline;font-weight:800}
         .film-player-note{padding:10px 15px;color:var(--muted);font-size:.72rem}
@@ -2362,15 +2355,14 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 const message=access.expired?'Ten materiał nie jest już dostępny.':Number.isFinite(access.release)&&access.release>0?'Ten film będzie dostępny od '+filmDate(film.releaseAt)+'.':'Premiera tego filmu nie ma jeszcze ustawionego prawidłowego terminu.';
                 alert(message);renderFilms();return;
             }
-            // Wracamy do sprawdzonego sposobu podawania źródła: bezpośrednio
-            // w atrybucie src elementu video. Nie zgadujemy typu hostingu ani URL.
             const url=String(film.playbackUrl||'').trim();
             if(!url){alert('Film nie ma skonfigurowanego źródła odtwarzania.');return;}
-            const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');
+
+            const overlay=document.getElementById('film-player-overlay');
+            const frame=document.getElementById('film-player-frame');
             document.getElementById('film-player-title').textContent=film.title||'Odtwarzacz';
             frame.innerHTML=`<div class="sg-player">
-                <video id="sg-film-video" playsinline webkit-playsinline="true" controls preload="none" aria-label="${filmEscape(film.title||'Odtwarzacz filmu')}"></video>
-                <button class="sg-mobile-play" id="sg-mobile-film-play" type="button" aria-label="Odtwórz film"><i class="fa-solid fa-play"></i> Odtwórz film</button>
+                <video id="sg-film-video" playsinline webkit-playsinline="true" preload="metadata" aria-label="${filmEscape(film.title||'Odtwarzacz filmu')}"></video>
                 <div class="sg-player-brand"><img src="logo.png" alt=""><span>STREFA GOLA</span></div>
                 <div class="sg-player-controls">
                     <button id="sg-film-toggle" type="button" aria-label="Odtwórz"><i class="fa-solid fa-play"></i></button>
@@ -2383,57 +2375,85 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 </div>
                 <div class="sg-player-error" id="sg-film-error" hidden role="status" aria-live="polite">Nie udało się odtworzyć filmu. Sprawdź źródło filmu, dostępność pliku i zgodność formatu wideo.</div>
             </div>`;
-            const player=frame.querySelector('.sg-player'),video=frame.querySelector('#sg-film-video');
+
+            const player=frame.querySelector('.sg-player');
+            const video=frame.querySelector('#sg-film-video');
             const mobileVideo=window.matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth<=760;
-            // Ustawienia inline dla iOS/iPadOS oraz natywne kontrolki dotykowe.
-            video.controls=mobileVideo;
-            video.playsInline=true;
-            video.setAttribute('playsinline','playsinline');
-            video.setAttribute('webkit-playsinline','webkit-playsinline');
-            video.setAttribute('x-webkit-airplay','allow');
-            const mobilePlay=frame.querySelector('#sg-mobile-film-play');
             const toggle=frame.querySelector('#sg-film-toggle');
-            const seek=frame.querySelector('#sg-film-seek'),volume=frame.querySelector('#sg-film-volume');
-            const current=frame.querySelector('#sg-film-current'),duration=frame.querySelector('#sg-film-duration');
-            const mute=frame.querySelector('#sg-film-mute'),error=frame.querySelector('#sg-film-error');
-            const timeLabel=t=>{if(!Number.isFinite(t))return '0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');};
-            const updatePlay=()=>{const playing=!video.paused;toggle.innerHTML=playing?'<i class="fa-solid fa-pause"></i>':'<i class="fa-solid fa-play"></i>';};
-            const playPause=()=>{if(video.paused)video.play().catch(()=>{filmShowPlayerError(error,'Przeglądarka nie mogła uruchomić filmu. Sprawdź połączenie i spróbuj ponownie.');});else video.pause();};
+            const seek=frame.querySelector('#sg-film-seek');
+            const volume=frame.querySelector('#sg-film-volume');
+            const current=frame.querySelector('#sg-film-current');
+            const duration=frame.querySelector('#sg-film-duration');
+            const mute=frame.querySelector('#sg-film-mute');
+            const error=frame.querySelector('#sg-film-error');
+
+            // Telefon: natywne przyciski Safari/Chrome. Komputer: własny pasek sterowania.
+            video.controls=mobileVideo;
+            video.autoplay=false;
+            video.preload='metadata';
+            video.playsInline=true;
+            video.setAttribute('playsinline','');
+            video.setAttribute('webkit-playsinline','');
+
+            const timeLabel=t=>{
+                if(!Number.isFinite(t))return '0:00';
+                const m=Math.floor(t/60),s=Math.floor(t%60);
+                return m+':'+String(s).padStart(2,'0');
+            };
+            const updatePlay=()=>{
+                if(toggle)toggle.innerHTML=video.paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';
+            };
+            const playPause=()=>{
+                if(video.paused){
+                    // To wywołanie następuje wyłącznie po kliknięciu użytkownika.
+                    video.play().catch(()=>filmShowPlayerError(error,'Przeglądarka nie mogła uruchomić filmu. Użyj natywnego przycisku Play w oknie filmu.'));
+                }else video.pause();
+            };
             if(toggle)toggle.addEventListener('click',playPause);
-            if(mobilePlay)mobilePlay.addEventListener('click',()=>{
-                // play() jest wywoływane bezpośrednio w reakcji na dotknięcie,
-                // co jest wymagane przez mobilne Safari i Chrome.
-                if(!video.src){video.src=url;video.load();}
-                video.play().catch(()=>filmShowPlayerError(error,'Telefon nie może odtworzyć tego pliku. Możliwy powód: kodek wideo lub ustawienia serwera.'));
-            });
-            video.addEventListener('play',()=>{player.classList.add('is-playing');updatePlay();});
-            video.addEventListener('pause',()=>{player.classList.remove('is-playing');updatePlay();});
+            video.addEventListener('play',updatePlay);
+            video.addEventListener('pause',updatePlay);
             video.addEventListener('loadedmetadata',()=>{duration.textContent=timeLabel(video.duration);});
-            video.addEventListener('timeupdate',()=>{current.textContent=timeLabel(video.currentTime);if(Number.isFinite(video.duration)&&video.duration>0)seek.value=String(video.currentTime/video.duration*1000);});
-            seek.addEventListener('input',()=>{if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=Number(seek.value)/1000*video.duration;});
+            video.addEventListener('timeupdate',()=>{
+                current.textContent=timeLabel(video.currentTime);
+                if(Number.isFinite(video.duration)&&video.duration>0)seek.value=String(video.currentTime/video.duration*1000);
+            });
+            seek.addEventListener('input',()=>{
+                if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=Number(seek.value)/1000*video.duration;
+            });
             volume.addEventListener('input',()=>{video.volume=Number(volume.value);video.muted=video.volume===0;});
-            mute.addEventListener('click',()=>{video.muted=!video.muted;mute.innerHTML=video.muted?'<i class="fa-solid fa-volume-xmark"></i>':'<i class="fa-solid fa-volume-high"></i>';});
-            const fullscreenButton=frame.querySelector('#sg-film-fullscreen');
-            if(fullscreenButton)fullscreenButton.addEventListener('click',()=>{
-                const target=video;
+            mute.addEventListener('click',()=>{
+                video.muted=!video.muted;
+                mute.innerHTML=video.muted?'<i class="fa-solid fa-volume-xmark"></i>':'<i class="fa-solid fa-volume-high"></i>';
+            });
+            frame.querySelector('#sg-film-fullscreen').addEventListener('click',()=>{
                 if(document.fullscreenElement)document.exitFullscreen?.();
-                else if(target.webkitEnterFullscreen)target.webkitEnterFullscreen();
+                else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
                 else if(player.requestFullscreen)player.requestFullscreen().catch(()=>{});
             });
             video.addEventListener('error',()=>{
                 const code=video.error?.code;
-                const message=code===3?'Film został pobrany, ale przeglądarka nie potrafi go odkodować. Plik powinien być zapisany jako MP4 H.264/AAC.':code===4?'Źródło nie jest obsługiwanym plikiem wideo albo serwer podaje niewłaściwy typ pliku.':'Nie udało się załadować filmu. Sprawdź dostępność pliku i ustawienia hostingu.';
+                const message=code===3
+                    ?'Film został pobrany, ale przeglądarka nie potrafi go odkodować. Plik powinien być zapisany jako MP4 H.264/AAC.'
+                    :code===4
+                    ?'Źródło nie jest obsługiwanym plikiem wideo albo serwer podaje niewłaściwy typ pliku.'
+                    :'Nie udało się załadować filmu. Sprawdź dostępność pliku i ustawienia hostingu.';
                 filmShowPlayerError(error,message);
             });
             video.addEventListener('loadeddata',()=>{error.hidden=true;});
-            overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-            // Podpinamy źródło dopiero po pokazaniu okna. iOS potrafi pominąć
-            // inicjalizację wideo, gdy element powstaje wewnątrz ukrytego modalu.
-            const attachFilmSource=()=>{
-                if(!video.src){video.src=url;video.load();}
-                if(!mobileVideo)video.play().catch(()=>{});
+
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden','false');
+            document.body.style.overflow='hidden';
+
+            // Ładujemy materiał dopiero po pokazaniu okna, ale NIGDY go automatycznie nie uruchamiamy.
+            const attachSource=()=>{
+                if(!video.getAttribute('src')){
+                    video.setAttribute('src',url);
+                    video.load();
+                }
             };
-            if(window.requestAnimationFrame)requestAnimationFrame(attachFilmSource);else attachFilmSource();
+            if(window.requestAnimationFrame)requestAnimationFrame(attachSource);
+            else attachSource();
         }
         function filmShowPlayerError(errorBox,message){if(!errorBox)return;errorBox.textContent=message;errorBox.hidden=false;}
         function closeFilmPlayer(){

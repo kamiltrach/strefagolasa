@@ -10,7 +10,7 @@ window.FILMY = [
     age: "12+", // 7+, 12+, 16+ lub 18+
     year: 2026,
     thumbnail: "https://i9.ytimg.com/vi/GSnMPn3GiKM/mqdefault.jpg?v=6a9fd27c&sqp=CLCSmtkG&rs=AOn4CLBvldEZafEHH2kuvOCxrW8UHD6O6g", // bezpośredni link do plakatu/miniatury
-    description: "Podsumowanie pierwszych koeljek najwyższych lig na podkarpaciu.",
+    description: "Podsumowanie pierwszych kolejek najwyższych lig na podkarpaciu.",
     duration: "",
     releaseAt: null, // null = dostępny od razu
     status: "normal", // "premiere", "soon" albo "normal"

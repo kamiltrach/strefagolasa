@@ -568,7 +568,9 @@
         .film-player-frame video{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain;color-scheme:dark}
         .film-player-frame iframe{width:100%;height:100%;border:0;display:block}
         .sg-player{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
-        .sg-player video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000;display:block}
+        .sg-player video,.sg-player iframe{width:100%;height:100%;max-width:100%;max-height:100%;border:0;background:#000;display:block}
+        .sg-player video{object-fit:contain}
+        .sg-player iframe{position:absolute;inset:0}
         .sg-player-brand{position:absolute;top:14px;left:15px;z-index:3;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:9px;background:rgba(11,22,44,.88);border:1px solid rgba(126,211,33,.45);color:#fff;font-size:12px;font-weight:900;letter-spacing:.3px;pointer-events:none}
         .sg-player-brand img{width:25px;height:25px;object-fit:contain}
         .sg-player-error{position:absolute;z-index:5;left:15px;right:15px;bottom:15px;text-align:center;color:#fff;background:rgba(130,20,20,.94);padding:12px;border-radius:8px;font-size:13px;line-height:1.45;pointer-events:none}
@@ -2364,6 +2366,79 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 return `<article class="film-card"><div class="film-poster">${thumb}<div class="film-badges"><span class="film-badge age">${filmEscape(filmAgeRating(f.age))}</span>${status?`<span class="film-badge ${!released?'premiere':''}">${filmEscape(status)}</span>`:''}</div></div><div class="film-card-body"><h3>${filmEscape(f.title||'Bez tytułu')}</h3><div class="film-meta">${filmEscape(dateLine+releaseLabel)}</div><p class="film-description">${filmEscape(f.description||'')}</p>${remove&&!expired?`<p class="film-meta" style="margin-top:8px;color:var(--gold)"><i class="fa-regular fa-hourglass-half"></i> Dostępny do: ${filmEscape(filmDate(f.removeAt))}</p>`:''}${button}</div></article>`;
             }).join('');
         }
+        // Rozpoznaje najpopularniejsze linki do serwisów wideo. Linki do stron
+        // podglądu nie mogą być przekazywane bezpośrednio do znacznika <video>.
+        function filmResolveSource(rawUrl){
+            const raw=String(rawUrl||'').trim();
+            if(!raw)return null;
+            let url;
+            try{url=new URL(raw,window.location.href);}catch(e){return null;}
+            if(!['https:','http:'].includes(url.protocol))return null;
+            const host=url.hostname.toLowerCase().replace(/^www\./,'');
+            let match;
+
+            // YouTube: zwykłe filmy, Shorts, transmisje i linki youtu.be.
+            if(host==='youtu.be'){
+                const id=url.pathname.split('/').filter(Boolean)[0];
+                if(id)return {kind:'embed',url:'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0'};
+            }
+            if(host==='youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'){
+                const id=url.searchParams.get('v') || (url.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)||[])[1];
+                if(id)return {kind:'embed',url:'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0'};
+                if(url.pathname.startsWith('/embed/'))return {kind:'embed',url:url.href};
+            }
+
+            // Vimeo.
+            if(host==='vimeo.com'||host==='player.vimeo.com'){
+                match=url.pathname.match(/\/(?:video\/)?(\d+)/);
+                if(match)return {kind:'embed',url:'https://player.vimeo.com/video/'+match[1]};
+            }
+
+            // Google Drive: link /file/d/ID/view lub /open?id=ID.
+            if(host==='drive.google.com'){
+                match=url.pathname.match(/\/file\/d\/([^/]+)/);
+                const id=match?.[1]||url.searchParams.get('id');
+                if(id)return {kind:'embed',url:'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview'};
+            }
+
+            // Dailymotion.
+            if(host==='dailymotion.com'||host==='dai.ly'){
+                match=url.pathname.match(/(?:\/video\/|\/)([a-zA-Z0-9]+)/);
+                if(match)return {kind:'embed',url:'https://www.dailymotion.com/embed/video/'+match[1]};
+            }
+
+            // Dropbox udostępnia podgląd wideo przez własny player.
+            if(host==='dropbox.com'||host==='dropboxusercontent.com'){
+                url.searchParams.set('raw','1');
+                return {kind:'video',url:url.href};
+            }
+
+            // Pliki HLS: Safari ma natywną obsługę, pozostałe przeglądarki
+            // otrzymują player hls.js (ładowany wyłącznie w razie potrzeby).
+            if(/\.m3u8(?:$|[?#])/i.test(url.href))return {kind:'hls',url:url.href};
+            return {kind:'video',url:url.href};
+        }
+
+        function filmShowPlayerError(errorBox,message){
+            if(!errorBox)return;
+            errorBox.textContent=message;
+            errorBox.hidden=false;
+        }
+
+        function filmLoadHlsLibrary(){
+            if(window.Hls)return Promise.resolve(window.Hls);
+            if(window.__sgHlsLoad)return window.__sgHlsLoad;
+            window.__sgHlsLoad=new Promise((resolve,reject)=>{
+                const script=document.createElement('script');
+                script.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+                script.async=true;
+                script.onload=()=>window.Hls?resolve(window.Hls):reject(new Error('Nie udało się uruchomić hls.js'));
+                script.onerror=()=>reject(new Error('Nie udało się pobrać odtwarzacza HLS'));
+                document.head.appendChild(script);
+            });
+            return window.__sgHlsLoad;
+        }
+
         function openFilm(filmId){
             const film=getFilms().find((f,index)=>(f.id||String(index))===filmId);
             if(!film)return;
@@ -2372,36 +2447,98 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 const message=access.expired?'Ten materiał nie jest już dostępny.':Number.isFinite(access.release)&&access.release>0?'Ten film będzie dostępny od '+filmDate(film.releaseAt)+'.':'Premiera tego filmu nie ma jeszcze ustawionego prawidłowego terminu.';
                 alert(message);renderFilms();return;
             }
-            const url=film.playbackUrl||'';
-            if(!url){alert('Film nie ma skonfigurowanego źródła odtwarzania.');return;}
-            const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');
+
+            // Zachowujemy dotychczasowe pole playbackUrl, a dodatkowo przyjmujemy
+            // typowe nazwy używane w plikach z danymi filmów.
+            const rawUrl=film.playbackUrl||film.videoUrl||film.video||film.url||film.src||'';
+            const source=filmResolveSource(rawUrl);
+            if(!source){alert('Brak prawidłowego adresu źródła filmu. Sprawdź wpis filmu w pliku filmiki.js.');return;}
+
+            const overlay=document.getElementById('film-player-overlay');
+            const frame=document.getElementById('film-player-frame');
             document.getElementById('film-player-title').textContent=film.title||'Odtwarzacz';
             const poster=film.thumbnail?` poster="${filmEscape(film.thumbnail)}"`:'';
-            frame.innerHTML=`<div class="sg-player">
-                <video id="sg-film-video" playsinline webkit-playsinline="true" controls preload="metadata"${poster} aria-label="${filmEscape(film.title||'Odtwarzacz filmu')}"></video>
+            frame.innerHTML=`<div class="sg-player" id="sg-film-player-surface">
+                <video id="sg-film-video" playsinline webkit-playsinline="true" controls preload="none"${poster} aria-label="${filmEscape(film.title||'Odtwarzacz filmu')}" style="display:none"></video>
+                <iframe id="sg-film-embed" title="${filmEscape(film.title||'Odtwarzacz filmu')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="display:none"></iframe>
                 <div class="sg-player-brand"><img src="logo.png" alt=""><span>STREFA GOLA</span></div>
-                <div class="sg-player-error" id="sg-film-error" hidden role="status" aria-live="polite">Nie udało się załadować filmu. Plik może być chwilowo niedostępny albo używać formatu nieobsługiwanego przez tę przeglądarkę.</div>
+                <div class="sg-player-error" id="sg-film-error" hidden role="status" aria-live="polite"></div>
             </div>`;
-            const video=frame.querySelector('#sg-film-video'),error=frame.querySelector('#sg-film-error');
-            // Natywne kontrolki są stabilniejsze w Safari na iOS i Chrome na Androidzie.
-            // Nie otwieramy pliku poza stroną i nie pokazujemy użytkownikowi URL MP4.
-            video.controls=true;
-            video.setAttribute('playsinline','');
-            video.setAttribute('webkit-playsinline','');
+            const video=frame.querySelector('#sg-film-video');
+            const iframe=frame.querySelector('#sg-film-embed');
+            const error=frame.querySelector('#sg-film-error');
+
+            // Pokazujemy panel przed uruchomieniem ładowania. Safari i część
+            // przeglądarek mobilnych nie rozpoczynają poprawnie ładowania media,
+            // gdy element znajduje się jeszcze w kontenerze display:none.
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden','false');
+            document.body.style.overflow='hidden';
+
+            requestAnimationFrame(()=>{
+                if(!overlay.classList.contains('active'))return;
+                if(source.kind==='embed'){
+                    video.style.display='none';
+                    iframe.style.display='block';
+                    iframe.src=source.url;
+                    return;
+                }
+
+                video.style.display='block';
+                iframe.style.display='none';
+                if(source.kind==='hls'){
+                    if(video.canPlayType('application/vnd.apple.mpegurl')){
+                        video.src=source.url;
+                        video.load();
+                    }else{
+                        filmLoadHlsLibrary().then(Hls=>{
+                            if(!overlay.classList.contains('active'))return;
+                            if(!Hls.isSupported())throw new Error('Ta przeglądarka nie obsługuje transmisji HLS.');
+                            const hls=new Hls({enableWorker:true,lowLatencyMode:false});
+                            video.__sgHls=hls;
+                            hls.loadSource(source.url);
+                            hls.attachMedia(video);
+                            hls.on(Hls.Events.ERROR,(event,data)=>{
+                                if(data?.fatal)filmShowPlayerError(error,'Nie udało się załadować filmu HLS. Sprawdź dostępność źródła i ustawienia hostingu.');
+                            });
+                        }).catch(()=>filmShowPlayerError(error,'Nie udało się uruchomić odtwarzania HLS w tej przeglądarce.'));
+                    }
+                }else{
+                    video.src=source.url;
+                    video.load();
+                }
+            });
+
             video.addEventListener('error',()=>{
                 const code=video.error?.code;
-                error.textContent=code===4
-                    ?'Ta przeglądarka nie obsługuje formatu lub kodeka tego filmu. Najbardziej zgodny format to MP4 H.264 z dźwiękiem AAC.'
-                    :'Nie udało się załadować filmu. Sprawdź dostępność pliku i ustawienia hostingu.';
-                error.hidden=false;
+                const messages={
+                    1:'Ładowanie filmu zostało przerwane. Zamknij odtwarzacz i spróbuj ponownie.',
+                    2:'Nie udało się pobrać filmu. Serwer źródłowy odrzucił połączenie lub plik jest chwilowo niedostępny.',
+                    3:'Przeglądarka pobrała film, ale nie może go zdekodować. Zapisz go jako MP4 H.264 z dźwiękiem AAC.',
+                    4:'Adres nie prowadzi do obsługiwanego pliku wideo. Użyj bezpośredniego pliku MP4/M3U8 albo linku udostępniania obsługiwanego serwisu.'
+                };
+                filmShowPlayerError(error,messages[code]||'Nie udało się załadować filmu. Sprawdź źródło filmu i ustawienia hostingu.');
             });
             video.addEventListener('loadeddata',()=>{error.hidden=true;});
-            video.src=url;
-            video.load();
-            overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');
-            document.body.style.overflow='hidden';
+            video.addEventListener('canplay',()=>{error.hidden=true;});
         }
-        function closeFilmPlayer(){const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');if(frame){const video=frame.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();}frame.innerHTML='';}if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');}document.body.style.overflow='';}
+        function closeFilmPlayer(){
+            const overlay=document.getElementById('film-player-overlay');
+            const frame=document.getElementById('film-player-frame');
+            if(frame){
+                const video=frame.querySelector('video');
+                const iframe=frame.querySelector('iframe');
+                if(video){
+                    video.pause();
+                    if(video.__sgHls){video.__sgHls.destroy();video.__sgHls=null;}
+                    video.removeAttribute('src');video.load();
+                }
+                if(iframe)iframe.removeAttribute('src');
+                frame.innerHTML='';
+            }
+            if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');}
+            document.body.style.overflow='';
+        }
         document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFilmPlayer();});
 
         let user=null;

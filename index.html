@@ -529,37 +529,47 @@
             #live-player-panel.live-is-open .live-player-topline strong{font-size:.88rem;}
         }
 
-        /* FILMY */
-        .films-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 22px}
-        .films-toolbar input{flex:1 1 220px;margin:0;min-width:0}
-        .films-filter{display:flex;gap:6px;flex-wrap:wrap}
-        .films-filter button{padding:9px 13px;border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:.75rem;font-weight:800;background:rgba(0,0,0,.2)}
-        .films-filter button.active{background:var(--green);color:var(--navy);border-color:var(--green)}
-        .films-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
-        .film-card{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--glass);transition:.25s;min-width:0}
-        .film-card:hover{transform:translateY(-3px);border-color:rgba(126,211,33,.5);box-shadow:0 12px 30px rgba(0,0,0,.2)}
-        .film-poster{position:relative;aspect-ratio:16/9;background:#07101e;overflow:hidden}
-        .film-poster img{width:100%;height:100%;object-fit:cover;display:block}
-        .film-poster-fallback{height:100%;display:grid;place-items:center;color:var(--green);font-size:2.4rem;background:radial-gradient(circle at 50% 100%,rgba(126,211,33,.2),transparent 60%)}
-        .film-badges{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
-        .film-badge{padding:5px 8px;border-radius:6px;background:rgba(5,12,24,.88);color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.5px}
-        .film-badge.age{background:var(--gold);color:#17120a}
-        .film-badge.premiere{background:#d94848}
-        .film-card-body{padding:14px}
-        .film-card-body h3{font-size:1.02rem;line-height:1.3;margin-bottom:6px}
-        .film-meta{font-size:.73rem;color:var(--muted);margin-bottom:10px}
-        .film-description{font-size:.78rem;color:var(--muted);line-height:1.5;min-height:2.3em}
-        .film-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;margin-top:12px;border-radius:9px;background:var(--green);color:var(--navy);font-size:.77rem;font-weight:900}
-        .film-action:disabled{background:rgba(255,255,255,.09);color:var(--muted);cursor:not-allowed}
-        .film-player-overlay{display:none;position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.96);padding:16px;align-items:center;justify-content:center}
+        /* FILMY — ciemny katalog VOD w stylu platform streamingowych */
+        #films{background:linear-gradient(180deg,#090909 0%,#101010 100%);margin-top:0;padding:34px clamp(14px,3vw,42px) 55px;border-radius:18px}
+        #films .news-heading{margin-bottom:22px}
+        #films .news-heading h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-1.5px}
+        #films .news-heading p{color:#aaa;max-width:680px}
+        #films .news-kicker{color:#e50914}
+        .films-toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:18px 0 28px}
+        .films-toolbar input{flex:1 1 240px;max-width:420px;margin:0;min-width:0;background:#191919;border:1px solid #383838;color:#fff;border-radius:5px}
+        .films-filter{display:flex;gap:7px;flex-wrap:wrap}
+        .films-filter button{padding:9px 15px;border:1px solid #414141;border-radius:4px;color:#ddd;font-size:.76rem;font-weight:800;background:#202020;transition:.18s}
+        .films-filter button:hover{border-color:#aaa;color:#fff}
+        .films-filter button.active{background:#e50914;color:#fff;border-color:#e50914}
+        .films-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 13px}
+        .film-card{overflow:visible;border:0;border-radius:7px;background:transparent;transition:transform .22s ease,filter .22s ease;min-width:0;position:relative}
+        .film-card:hover{transform:scale(1.045);z-index:3;filter:drop-shadow(0 12px 18px rgba(0,0,0,.65))}
+        .film-poster{position:relative;aspect-ratio:2/3;background:#191919;overflow:hidden;border-radius:7px;box-shadow:0 5px 18px rgba(0,0,0,.3)}
+        .film-poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+        .film-card:hover .film-poster img{transform:scale(1.04)}
+        .film-poster-fallback{height:100%;display:grid;place-items:center;color:#e50914;font-size:3rem;background:radial-gradient(circle at 50% 45%,#353535,#111 68%)}
+        .film-badges{position:absolute;left:9px;right:9px;top:9px;display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+        .film-badge{padding:5px 7px;border-radius:3px;background:rgba(0,0,0,.82);color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.35px;backdrop-filter:blur(5px)}
+        .film-badge.age{background:rgba(0,0,0,.82);border:1px solid rgba(255,255,255,.8);color:#fff;font-size:.72rem}
+        .film-badge.premiere{background:#e50914;color:#fff}
+        .film-card-body{padding:10px 2px 0}
+        .film-card-body h3{font-size:.94rem;line-height:1.3;margin-bottom:5px;color:#fff;font-weight:800}
+        .film-meta{font-size:.7rem;color:#aaa;margin-bottom:8px}
+        .film-description{font-size:.76rem;color:#bdbdbd;line-height:1.45;min-height:2.3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .film-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;margin-top:10px;border-radius:4px;background:#e50914;color:#fff;font-size:.76rem;font-weight:900;transition:background .2s}
+        .film-action:not(:disabled):hover{background:#f6121d}
+        .film-action:disabled{background:#292929;color:#aaa;cursor:not-allowed}
+        .film-player-overlay{display:none;position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.97);padding:16px;align-items:center;justify-content:center}
         .film-player-overlay.active{display:flex}
-        .film-player-box{width:min(1100px,100%);background:#050a12;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+        .film-player-box{width:min(1100px,100%);background:#080808;border:1px solid #333;border-radius:8px;overflow:hidden}
         .film-player-head{display:flex;align-items:center;gap:12px;padding:12px 15px}
         .film-player-head strong{flex:1;min-width:0}
         .film-player-frame{aspect-ratio:16/9;background:#000}
         .film-player-frame iframe,.film-player-frame video{width:100%;height:100%;border:0;display:block}
-        .film-player-note{padding:10px 15px;color:var(--muted);font-size:.72rem}
-        @media(max-width:600px){.films-toolbar{align-items:stretch}.films-filter{display:grid;grid-template-columns:repeat(3,1fr)}.films-filter button{padding:9px 5px;font-size:.68rem}.film-player-overlay{padding:0}.film-player-box{border-radius:0;width:100%}.film-player-head{padding:12px}}
+        .film-player-note{padding:10px 15px;color:#888;font-size:.72rem}
+        @media(max-width:1050px){.films-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 12px}}
+        @media(max-width:720px){#films{padding:25px 13px 38px;border-radius:10px}.films-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 9px}.film-card-body h3{font-size:.82rem}.film-description{font-size:.7rem}.films-filter{gap:5px}.films-filter button{padding:8px 11px}}
+        @media(max-width:460px){.films-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}.films-toolbar{align-items:stretch}.films-toolbar input{max-width:none}.films-filter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.films-filter button{padding:8px 3px;font-size:.67rem}.film-player-overlay{padding:0}.film-player-box{border-radius:0;width:100%}.film-player-head{padding:12px}}
 
     </style>
 </head>
@@ -782,8 +792,10 @@
                 <input id="films-search" type="search" placeholder="Szukaj filmu po tytule…" oninput="renderFilms()" aria-label="Szukaj filmów">
                 <div class="films-filter" role="group" aria-label="Filtr wieku">
                     <button type="button" class="active" data-film-filter="all" onclick="setFilmFilter('all',this)">Wszystkie</button>
-                    <button type="button" data-film-filter="under18" onclick="setFilmFilter('under18',this)">Bez 18+</button>
-                    <button type="button" data-film-filter="18plus" onclick="setFilmFilter('18plus',this)">18+</button>
+                    <button type="button" data-film-filter="7+" onclick="setFilmFilter('7+',this)">7+</button>
+                    <button type="button" data-film-filter="12+" onclick="setFilmFilter('12+',this)">12+</button>
+                    <button type="button" data-film-filter="16+" onclick="setFilmFilter('16+',this)">16+</button>
+                    <button type="button" data-film-filter="18+" onclick="setFilmFilter('18+',this)">18+</button>
                 </div>
             </div>
             <div id="films-grid" class="films-grid"><div class="news-empty">Ładowanie biblioteki filmów…</div></div>
@@ -2258,11 +2270,12 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         function filmNow(){return filmServerNow===null?Date.now():filmServerNow;}
         function filmDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}
         function filmRemaining(ms){if(ms<=0)return 'Dostępny';const total=Math.floor(ms/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;return (days?days+' d ':'')+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');}
+        function filmAgeRating(value){const raw=String(value??'7+').trim().toUpperCase().replace(/\s/g,'');return ['7+','12+','16+','18+'].includes(raw)?raw:'7+';}
         function setFilmFilter(filter,button){activeFilmFilter=filter;document.querySelectorAll('[data-film-filter]').forEach(b=>b.classList.toggle('active',b===button));renderFilms();}
         function renderFilms(){
             const root=document.getElementById('films-grid');if(!root)return;
             const now=filmNow(),query=(document.getElementById('films-search')?.value||'').trim().toLocaleLowerCase('pl-PL');
-            const films=getFilms().filter(f=>{const age=f.age==='18+'?'18plus':'under18';return (activeFilmFilter==='all'||age===activeFilmFilter)&&String(f.title||'').toLocaleLowerCase('pl-PL').includes(query);});
+            const films=getFilms().filter(f=>{const age=filmAgeRating(f.age);return (activeFilmFilter==='all'||age===activeFilmFilter)&&String(f.title||'').toLocaleLowerCase('pl-PL').includes(query);});
             if(!films.length){root.innerHTML='<div class="news-empty">Brak filmów spełniających wybrane kryteria.</div>';return;}
             root.innerHTML=films.map((f,index)=>{
                 const release=f.releaseAt?Date.parse(f.releaseAt):0;const remove=f.removeAt?Date.parse(f.removeAt):0;
@@ -2271,7 +2284,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 const thumb=f.thumbnail?`<img src="${filmEscape(f.thumbnail)}" alt="Miniatura: ${filmEscape(f.title)}" loading="lazy" onerror="this.remove()">`:'<div class="film-poster-fallback"><i class="fa-solid fa-film"></i></div>';
                 const dateLine=[f.year||'',f.duration||''].filter(Boolean).join(' • ');
                 const button=expired?'<button class="film-action" disabled>Materiał niedostępny</button>':!released?`<button class="film-action" disabled><i class="fa-regular fa-clock"></i> Premiera: ${filmEscape(f.releaseAt?filmDate(f.releaseAt):'wkrótce')}</button>`:`<button class="film-action" onclick="openFilm('${filmEscape(f.id||String(index))}')"><i class="fa-solid fa-play"></i> Oglądaj</button>`;
-                return `<article class="film-card"><div class="film-poster">${thumb}<div class="film-badges"><span class="film-badge age">${f.age==='18+'?'18+':'BEZ 18+'}</span>${status?`<span class="film-badge ${!released?'premiere':''}">${filmEscape(status)}</span>`:''}</div></div><div class="film-card-body"><h3>${filmEscape(f.title||'Bez tytułu')}</h3><div class="film-meta">${filmEscape(dateLine)}${f.releaseAt?' • '+(released?'Dostępny od '+filmDate(f.releaseAt):'Premiera '+filmDate(f.releaseAt)):''}</div><p class="film-description">${filmEscape(f.description||'')}</p>${remove&&!expired?`<p class="film-meta" style="margin-top:8px;color:var(--gold)"><i class="fa-regular fa-hourglass-half"></i> Dostępny do: ${filmEscape(filmDate(f.removeAt))}</p>`:''}${button}</div></article>`;
+                return `<article class="film-card"><div class="film-poster">${thumb}<div class="film-badges"><span class="film-badge age">${filmEscape(filmAgeRating(f.age))}</span>${status?`<span class="film-badge ${!released?'premiere':''}">${filmEscape(status)}</span>`:''}</div></div><div class="film-card-body"><h3>${filmEscape(f.title||'Bez tytułu')}</h3><div class="film-meta">${filmEscape(dateLine)}${f.releaseAt?' • '+(released?'Dostępny od '+filmDate(f.releaseAt):'Premiera '+filmDate(f.releaseAt)):''}</div><p class="film-description">${filmEscape(f.description||'')}</p>${remove&&!expired?`<p class="film-meta" style="margin-top:8px;color:var(--gold)"><i class="fa-regular fa-hourglass-half"></i> Dostępny do: ${filmEscape(filmDate(f.removeAt))}</p>`:''}${button}</div></article>`;
             }).join('');
         }
         function openFilm(filmId){

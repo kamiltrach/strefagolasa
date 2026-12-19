@@ -529,6 +529,38 @@
             #live-player-panel.live-is-open .live-player-topline strong{font-size:.88rem;}
         }
 
+        /* FILMY */
+        .films-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 22px}
+        .films-toolbar input{flex:1 1 220px;margin:0;min-width:0}
+        .films-filter{display:flex;gap:6px;flex-wrap:wrap}
+        .films-filter button{padding:9px 13px;border:1px solid var(--border);border-radius:9px;color:var(--muted);font-size:.75rem;font-weight:800;background:rgba(0,0,0,.2)}
+        .films-filter button.active{background:var(--green);color:var(--navy);border-color:var(--green)}
+        .films-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+        .film-card{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--glass);transition:.25s;min-width:0}
+        .film-card:hover{transform:translateY(-3px);border-color:rgba(126,211,33,.5);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+        .film-poster{position:relative;aspect-ratio:16/9;background:#07101e;overflow:hidden}
+        .film-poster img{width:100%;height:100%;object-fit:cover;display:block}
+        .film-poster-fallback{height:100%;display:grid;place-items:center;color:var(--green);font-size:2.4rem;background:radial-gradient(circle at 50% 100%,rgba(126,211,33,.2),transparent 60%)}
+        .film-badges{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+        .film-badge{padding:5px 8px;border-radius:6px;background:rgba(5,12,24,.88);color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.5px}
+        .film-badge.age{background:var(--gold);color:#17120a}
+        .film-badge.premiere{background:#d94848}
+        .film-card-body{padding:14px}
+        .film-card-body h3{font-size:1.02rem;line-height:1.3;margin-bottom:6px}
+        .film-meta{font-size:.73rem;color:var(--muted);margin-bottom:10px}
+        .film-description{font-size:.78rem;color:var(--muted);line-height:1.5;min-height:2.3em}
+        .film-action{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;margin-top:12px;border-radius:9px;background:var(--green);color:var(--navy);font-size:.77rem;font-weight:900}
+        .film-action:disabled{background:rgba(255,255,255,.09);color:var(--muted);cursor:not-allowed}
+        .film-player-overlay{display:none;position:fixed;inset:0;z-index:2147483500;background:rgba(0,0,0,.96);padding:16px;align-items:center;justify-content:center}
+        .film-player-overlay.active{display:flex}
+        .film-player-box{width:min(1100px,100%);background:#050a12;border:1px solid var(--border);border-radius:14px;overflow:hidden}
+        .film-player-head{display:flex;align-items:center;gap:12px;padding:12px 15px}
+        .film-player-head strong{flex:1;min-width:0}
+        .film-player-frame{aspect-ratio:16/9;background:#000}
+        .film-player-frame iframe,.film-player-frame video{width:100%;height:100%;border:0;display:block}
+        .film-player-note{padding:10px 15px;color:var(--muted);font-size:.72rem}
+        @media(max-width:600px){.films-toolbar{align-items:stretch}.films-filter{display:grid;grid-template-columns:repeat(3,1fr)}.films-filter button{padding:9px 5px;font-size:.68rem}.film-player-overlay{padding:0}.film-player-box{border-radius:0;width:100%}.film-player-head{padding:12px}}
+
     </style>
 </head>
 <body>
@@ -547,6 +579,7 @@
             <button class="tab" onclick="go('table')">Tabela</button>
             <button class="tab" onclick="go('stats')">Statystyki</button>
             <button class="tab" onclick="go('streams')">Transmisje</button>
+            <button class="tab" onclick="go('films')">Filmy</button>
             <button class="tab" onclick="go('posts')">Aktualności</button>
             <button class="tab" onclick="go('articles')">Artykuły</button>
             <button class="tab" onclick="go('contact')">Kontakt</button>
@@ -741,6 +774,29 @@
             </div>
         </section>
         
+        <section id="films" class="section">
+            <div class="news-heading">
+                <div><span class="news-kicker">STREFA GOLA • BIBLIOTEKA WIDEO</span><h1>Filmy <span>i premiery</span></h1><p>Materiały wideo, zapowiedzi i premiery. Godziny wyświetlamy według czasu obowiązującego w Polsce.</p></div>
+            </div>
+            <div class="films-toolbar">
+                <input id="films-search" type="search" placeholder="Szukaj filmu po tytule…" oninput="renderFilms()" aria-label="Szukaj filmów">
+                <div class="films-filter" role="group" aria-label="Filtr wieku">
+                    <button type="button" class="active" data-film-filter="all" onclick="setFilmFilter('all',this)">Wszystkie</button>
+                    <button type="button" data-film-filter="under18" onclick="setFilmFilter('under18',this)">Bez 18+</button>
+                    <button type="button" data-film-filter="18plus" onclick="setFilmFilter('18plus',this)">18+</button>
+                </div>
+            </div>
+            <div id="films-grid" class="films-grid"><div class="news-empty">Ładowanie biblioteki filmów…</div></div>
+        </section>
+
+        <div id="film-player-overlay" class="film-player-overlay" onclick="if(event.target===this)closeFilmPlayer()" aria-hidden="true">
+            <div class="film-player-box">
+                <div class="film-player-head"><strong id="film-player-title">Odtwarzacz</strong><button class="btn-sm" type="button" onclick="closeFilmPlayer()"><i class="fa-solid fa-xmark"></i> Zamknij</button></div>
+                <div id="film-player-frame" class="film-player-frame"></div>
+                <p class="film-player-note">Odtwarzanie materiału w Strefie Gola.</p>
+            </div>
+        </div>
+
         <section id="posts" class="section">
             <div class="news-heading">
                 <div><span class="news-kicker">STREFA GOLA • PODKARPACIE</span><h1>Aktualności <span>piłkarskie</span></h1><p>Bieżące komunikaty i krótkie informacje z boisk Podkarpacia.</p></div>
@@ -1175,6 +1231,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
     <script src="./artykuly.js"
             onload="window.ARTYKULY_FILE_LOADED = Array.isArray(window.ARTYKULY);"
             onerror="(function(){var fallback=document.createElement('script');fallback.src='./StrefaGola-artykuly.js';fallback.onload=function(){window.ARTYKULY_FILE_LOADED=Array.isArray(window.ARTYKULY);};fallback.onerror=function(){window.ARTYKULY_FILE_LOADED=false;};document.head.appendChild(fallback);})()"></script>
+    <script src="./filmiki.js"></script>
 
     <script>
         // PAMIĘTAJ: Aby dane A-klas i B-klas zapisywały się w drugiej bazie danych Firebase, 
@@ -1385,7 +1442,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         const sectionLoaded = {
-            home:false, matches:false, table:false, stats:false, posts:false, articles:false
+            home:false, matches:false, table:false, stats:false, posts:false, articles:false, films:false
         };
 
         function go(id){
@@ -1433,6 +1490,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 loadArticles();
             }
             if(id==='streams') loadLiveStreams();
+            if(id==='films'){sectionLoaded.films=true;loadFilmsServerTime().finally(renderFilms);}
+
         }
 
         let crestsCache={};
@@ -2178,6 +2237,57 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 ['c-name','c-email','c-subject','c-msg'].forEach(i=>document.getElementById(i).value='');
             }catch(e){status.style.color='#ff6b6b';status.innerText='Błąd wysyłania.';}
         }
+
+        // ====================== STREFA GOLA • FILMY ======================
+        let activeFilmFilter='all';
+        let filmServerNow=null;
+        let filmClockTimer=null;
+        let filmServerClockChecked=false;
+        function filmEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+        function getFilms(){return Array.isArray(window.FILMY)?window.FILMY:[];}
+        // Pobieramy nagłówek Date z hostingu, aby zwykła zmiana zegara urządzenia
+        // nie przesuwała odliczania. To nadal tylko warstwa prezentacji — dostęp do pliku
+        // musi być egzekwowany przez backend/proxy (opis w filmiki.js).
+        async function loadFilmsServerTime(){
+            try{const response=await fetch(window.location.href.split('#')[0],{method:'HEAD',cache:'no-store'});const header=response.headers.get('Date');if(header){const parsed=Date.parse(header);if(Number.isFinite(parsed)){filmServerNow=parsed;filmServerClockChecked=true;}}}
+            catch(e){console.warn('Nie udało się pobrać czasu serwera; używam czasu urządzenia.',e);}
+            if(filmServerNow===null)filmServerNow=Date.now();
+            if(filmClockTimer)clearInterval(filmClockTimer);
+            filmClockTimer=setInterval(()=>{if(filmServerNow!==null)filmServerNow+=1000;renderFilms();},1000);
+        }
+        function filmNow(){return filmServerNow===null?Date.now():filmServerNow;}
+        function filmDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}
+        function filmRemaining(ms){if(ms<=0)return 'Dostępny';const total=Math.floor(ms/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;return (days?days+' d ':'')+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');}
+        function setFilmFilter(filter,button){activeFilmFilter=filter;document.querySelectorAll('[data-film-filter]').forEach(b=>b.classList.toggle('active',b===button));renderFilms();}
+        function renderFilms(){
+            const root=document.getElementById('films-grid');if(!root)return;
+            const now=filmNow(),query=(document.getElementById('films-search')?.value||'').trim().toLocaleLowerCase('pl-PL');
+            const films=getFilms().filter(f=>{const age=f.age==='18+'?'18plus':'under18';return (activeFilmFilter==='all'||age===activeFilmFilter)&&String(f.title||'').toLocaleLowerCase('pl-PL').includes(query);});
+            if(!films.length){root.innerHTML='<div class="news-empty">Brak filmów spełniających wybrane kryteria.</div>';return;}
+            root.innerHTML=films.map((f,index)=>{
+                const release=f.releaseAt?Date.parse(f.releaseAt):0;const remove=f.removeAt?Date.parse(f.removeAt):0;
+                const released=!release||now>=release;const expired=!!remove&&now>=remove;const canWatch=released&&!expired;
+                let status='';if(expired)status='MATERIAŁ NIEDOSTĘPNY';else if(!released)status=(f.status==='soon'?'WKRÓTCE • ':'PREMIERA • ')+filmRemaining(release-now);else if(f.status==='premiere')status='PREMIERA';else if(remove&&remove-now<7*86400000)status='WKRÓTCE ZNIKA';
+                const thumb=f.thumbnail?`<img src="${filmEscape(f.thumbnail)}" alt="Miniatura: ${filmEscape(f.title)}" loading="lazy" onerror="this.remove()">`:'<div class="film-poster-fallback"><i class="fa-solid fa-film"></i></div>';
+                const dateLine=[f.year||'',f.duration||''].filter(Boolean).join(' • ');
+                const button=expired?'<button class="film-action" disabled>Materiał niedostępny</button>':!released?`<button class="film-action" disabled><i class="fa-regular fa-clock"></i> Premiera: ${filmEscape(f.releaseAt?filmDate(f.releaseAt):'wkrótce')}</button>`:`<button class="film-action" onclick="openFilm('${filmEscape(f.id||String(index))}')"><i class="fa-solid fa-play"></i> Oglądaj</button>`;
+                return `<article class="film-card"><div class="film-poster">${thumb}<div class="film-badges"><span class="film-badge age">${f.age==='18+'?'18+':'BEZ 18+'}</span>${status?`<span class="film-badge ${!released?'premiere':''}">${filmEscape(status)}</span>`:''}</div></div><div class="film-card-body"><h3>${filmEscape(f.title||'Bez tytułu')}</h3><div class="film-meta">${filmEscape(dateLine)}${f.releaseAt?' • '+(released?'Dostępny od '+filmDate(f.releaseAt):'Premiera '+filmDate(f.releaseAt)):''}</div><p class="film-description">${filmEscape(f.description||'')}</p>${remove&&!expired?`<p class="film-meta" style="margin-top:8px;color:var(--gold)"><i class="fa-regular fa-hourglass-half"></i> Dostępny do: ${filmEscape(filmDate(f.removeAt))}</p>`:''}${button}</div></article>`;
+            }).join('');
+        }
+        function openFilm(filmId){
+            const film=getFilms().find((f,index)=>(f.id||String(index))===filmId);
+            if(!film)return;const now=filmNow(),release=film.releaseAt?Date.parse(film.releaseAt):0,remove=film.removeAt?Date.parse(film.removeAt):0;
+            if((release&&now<release)||(remove&&now>=remove)){renderFilms();return;}
+            // playbackUrl powinien być adresem endpointu proxy, a nie publicznym linkiem Google Drive.
+            const url=film.playbackUrl||'';if(!url){alert('Film nie ma jeszcze skonfigurowanego adresu odtwarzania.');return;}
+            const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');
+            document.getElementById('film-player-title').textContent=film.title||'Odtwarzacz';
+            if(film.embed==='video'||/\.(mp4|webm|ogg)(\?|$)/i.test(url)){frame.innerHTML=`<video controls autoplay playsinline controlsList="nodownload" src="${filmEscape(url)}"></video>`;}
+            else{frame.innerHTML=`<iframe src="${filmEscape(url)}" title="${filmEscape(film.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;}
+            overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+        }
+        function closeFilmPlayer(){const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');if(frame)frame.innerHTML='';if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');}document.body.style.overflow='';}
+        document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFilmPlayer();});
 
         let user=null;
         auth.onAuthStateChanged(async u=>{

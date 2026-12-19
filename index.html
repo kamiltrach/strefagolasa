@@ -584,9 +584,7 @@
             .sg-player-controls{display:none}
             .sg-player video{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#000}
             .sg-player-error{inset:auto 10px 12px;padding:12px;font-size:12px;line-height:1.45}
-            .sg-player-error a{display:block;margin-top:8px;color:#a7ef62;text-decoration:underline;font-weight:800}
         }
-        .sg-player-error a{color:#a7ef62;text-decoration:underline;font-weight:800}
         .film-player-note{padding:10px 15px;color:var(--muted);font-size:.72rem}
         @media(max-width:1050px){.films-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}}
         @media(max-width:720px){#films{padding:25px 13px 34px;border-radius:14px}.films-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.film-card-body{padding:12px}.film-card-body h3{font-size:.9rem}.film-description{font-size:.72rem}.films-filter{gap:5px}.films-filter button{padding:8px 11px}}
@@ -1478,7 +1476,80 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             home:false, matches:false, table:false, stats:false, posts:false, articles:false, films:false
         };
 
-        function go(id){
+        // Przyjazne adresy URL dla każdej sekcji i wybranej ligi.
+        const sectionSlugs = {
+            home:'', matches:'rozgrywki', table:'tabela', stats:'statystyki',
+            streams:'transmisja', films:'filmy', posts:'aktualnosci',
+            articles:'artykuly', contact:'kontakt'
+        };
+        const leagueSlugs = {
+            iv_liga:'iv-liga',
+            okr_jaroslaw:'okregowka-jaroslaw', okr_krosno:'okregowka-krosno',
+            okr_rzeszow:'okregowka-rzeszow', okr_debica:'okregowka-debica',
+            okr_stalowa:'okregowka-stalowa-wola',
+            a_przeworsk:'a-klasa-przeworsk', a_jaroslaw:'a-klasa-jaroslaw',
+            a_rzeszow:'a-klasa-rzeszow', a_debica:'a-klasa-debica',
+            a_krosno_1:'a-klasa-krosno-1', a_krosno_2:'a-klasa-krosno-2',
+            a_krosno_3:'a-klasa-krosno-3', a_lancut:'a-klasa-lancut',
+            a_mielec:'a-klasa-mielec', a_stalowa_1:'a-klasa-stalowa-wola-1',
+            a_stalowa_2:'a-klasa-stalowa-wola-2',
+            b_przeworsk:'b-klasa-przeworsk', b_jaroslaw:'b-klasa-jaroslaw',
+            b_rzeszow:'b-klasa-rzeszow', b_debica_1:'b-klasa-debica-1',
+            b_debica_2:'b-klasa-debica-2', b_krosno_1:'b-klasa-krosno-1',
+            b_krosno_2:'b-klasa-krosno-2', b_krosno_3:'b-klasa-krosno-3',
+            b_krosno_4:'b-klasa-krosno-4', b_krosno_5:'b-klasa-krosno-5',
+            b_lancut_1:'b-klasa-lancut-1', b_lancut_2:'b-klasa-lancut-2',
+            b_mielec_1:'b-klasa-mielec-1', b_mielec_2:'b-klasa-mielec-2',
+            b_kolbuszowa:'b-klasa-kolbuszowa', b_stalowa_1:'b-klasa-stalowa-wola-1',
+            b_stalowa_2:'b-klasa-stalowa-wola-2', b_stalowa_3:'b-klasa-stalowa-wola-3'
+        };
+        const slugLeagues = Object.fromEntries(Object.entries(leagueSlugs).map(([k,v])=>[v,k]));
+        function updatePrettyUrl(section, league=null, replace=false){
+            let path='/' + (sectionSlugs[section] || section);
+            if(league && leagueSlugs[league] && ['matches','table','stats'].includes(section))
+                path += '/' + leagueSlugs[league];
+            if(path==='/' || path==='/home') path='/';
+            try{ history[replace?'replaceState':'pushState']({section,league},'',path); }catch(e){}
+        }
+        function routeLeagueSelect(section, league){
+            const wrap=document.getElementById(section+'-sub');
+            if(!wrap || !league) return;
+            const group=league.startsWith('a_')?'a':league.startsWith('b_')?'b':'okr';
+            const target=wrap.querySelector('.grp-'+group);
+            if(target){
+                wrap.querySelectorAll('.grp-okr,.grp-a,.grp-b,.grp-halowa').forEach(el=>el.style.display='none');
+                target.style.display='flex';
+                const select=target.querySelector('.league-picker-select');
+                if(select) select.value=league;
+                const tabs=wrap.querySelectorAll('.grp-tab');
+                tabs.forEach(b=>b.classList.remove('active'));
+                const tab=[...tabs].find(b=>b.getAttribute('onclick')?.includes("'"+group+"'"));
+                if(tab)tab.classList.add('active');
+            }
+        }
+        function openRouteFromUrl(){
+            const parts=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,'').split('/').filter(Boolean);
+            let section='home', league=null;
+            if(parts.length){
+                const first=parts[0];
+                section=Object.keys(sectionSlugs).find(k=>sectionSlugs[k]===first)||first;
+                if(first==='rozgrywki')section='matches';
+                if(first==='tabela')section='table';
+                if(first==='statystyki')section='stats';
+                if(parts[1]) league=slugLeagues[parts[1]]||null;
+            }
+            if(!document.getElementById(section)) section='home';
+            go(section,false);
+            if(league && ['matches','table','stats'].includes(section)){
+                routeLeagueSelect(section,league);
+                if(section==='matches')filterM(league,null);
+                else if(section==='table')loadTable(league,null);
+                else loadStats(league,null);
+            }
+        }
+        window.addEventListener('popstate',()=>openRouteFromUrl());
+
+        function go(id, updateUrl=true){
             if(id!=='streams' && typeof stopLivePlayback==='function') stopLivePlayback();
             document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
             document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
@@ -1486,6 +1557,15 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const section=document.getElementById(id);
             if(!section) return;
             section.classList.add('active');
+            if(updateUrl){
+                let routeLeague=null;
+                if(['matches','table','stats'].includes(id)){
+                    const wrap=document.getElementById(id+'-sub');
+                    const sel=wrap?.querySelector('.league-picker-select');
+                    routeLeague=sel?.value||null;
+                }
+                updatePrettyUrl(id,routeLeague);
+            }
 
             const activeTab=[...document.querySelectorAll('.tab')].find(b=>b.getAttribute('onclick')===`go('${id}')`);
             if(activeTab) activeTab.classList.add('active');
@@ -1739,6 +1819,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         function filterM(league,btn){
+            updatePrettyUrl("matches",league);
             curFilter=league;
             if(btn){document.querySelectorAll('#matches-sub .sub-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
             applyFilter();
@@ -1887,6 +1968,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         async function loadTable(league,btn){
+            if(league) updatePrettyUrl("table",league);
             if(btn){
                 document.querySelectorAll('#table-sub .sub-tab').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -1964,6 +2046,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         }
 
         async function loadStats(league, btn){
+            if(league) updatePrettyUrl("stats",league);
             if(btn){
                 document.querySelectorAll('#stats-sub .sub-tab').forEach(b=>b.classList.remove('active'));
                 btn.classList.add('active');
@@ -2289,80 +2372,69 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             filmClockTimer=setInterval(()=>{if(filmServerNow!==null)filmServerNow+=1000;renderFilms();},1000);
         }
         function filmNow(){return filmServerNow===null?Date.now():filmServerNow;}
+        // Daty wpisane w panelu bez strefy czasowej traktujemy jako czas polski,
+        // niezależnie od ustawień strefy czasowej telefonu lub komputera.
         function filmTimestamp(value){
             if(value===null||value===undefined||value==='')return 0;
-            if(value instanceof Date)return Number.isFinite(value.getTime())?value.getTime():NaN;
-            if(typeof value==='number')return Number.isFinite(value)?(value<1000000000000?value*1000:value):NaN;
-            if(typeof value==='object'){
-                if(typeof value.toDate==='function')return filmTimestamp(value.toDate());
-                const seconds=value.seconds??value._seconds;
-                if(seconds!==undefined&&Number.isFinite(Number(seconds)))return Number(seconds)*1000;
-                return NaN;
-            }
+            if(typeof value==='number')return Number.isFinite(value)?value:NaN;
             const raw=String(value).trim();
             if(!raw)return 0;
-            const parsed=Date.parse(raw);
-            return Number.isFinite(parsed)?parsed:NaN;
+            if(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw))return Date.parse(raw);
+            const match=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?)?$/);
+            if(!match)return Date.parse(raw);
+            const [,ys,mos,ds,hs='00',mis='00',ss='00',mss='0']=match;
+            const parts={y:Number(ys),mo:Number(mos),d:Number(ds),h:Number(hs),mi:Number(mis),s:Number(ss),ms:Number((mss+'00').slice(0,3))};
+            const wallUtc=Date.UTC(parts.y,parts.mo-1,parts.d,parts.h,parts.mi,parts.s,parts.ms);
+            if(!Number.isFinite(wallUtc))return NaN;
+            let candidate=wallUtc;
+            try{
+                const fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+                for(let i=0;i<3;i++){
+                    const bag={};
+                    for(const p of fmt.formatToParts(new Date(candidate)))if(p.type!=='literal')bag[p.type]=Number(p.value);
+                    const represented=Date.UTC(bag.year,bag.month-1,bag.day,bag.hour,bag.minute,bag.second);
+                    const offset=represented-candidate;
+                    candidate=wallUtc-offset;
+                }
+                return candidate;
+            }catch(e){return Date.parse(raw);}
         }
-        function filmHasValue(value){return value!==null&&value!==undefined&&String(value).trim()!=='';}
-        function filmAccess(film,now){
-            const rawRelease=film.releaseAt;
-            const hasRelease=filmHasValue(rawRelease);
-            const release=hasRelease?filmTimestamp(rawRelease):0;
-            const status=String(film.status||'').trim().toLowerCase();
-            const premiereWithoutDate=!hasRelease&&['premiere','premiera','soon'].includes(status);
-            const invalidRelease=hasRelease&&!Number.isFinite(release);
-            const pending=premiereWithoutDate||invalidRelease||(release>0&&now<release);
-            const remove=filmHasValue(film.removeAt)?filmTimestamp(film.removeAt):0;
-            const expired=Number.isFinite(remove)&&remove>0&&now>=remove;
-            return {release,remove:Number.isFinite(remove)?remove:0,pending,expired,allowed:!pending&&!expired};
-        }
-        function filmDate(value){const t=filmTimestamp(value);return !t||!Number.isFinite(t)?'':new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(t));}
+        function filmDate(value){const stamp=filmTimestamp(value);const d=new Date(stamp);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d);}
         function filmRemaining(ms){if(ms<=0)return 'Dostępny';const total=Math.floor(ms/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;return (days?days+' d ':'')+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');}
         function filmAgeRating(value){const raw=String(value??'7+').trim().toUpperCase().replace(/\s/g,'');return ['7+','12+','16+','18+'].includes(raw)?raw:'7+';}
         function setFilmFilter(filter,button){activeFilmFilter=filter;document.querySelectorAll('[data-film-filter]').forEach(b=>b.classList.toggle('active',b===button));renderFilms();}
         function renderFilms(){
             const root=document.getElementById('films-grid');if(!root)return;
             const now=filmNow(),query=(document.getElementById('films-search')?.value||'').trim().toLocaleLowerCase('pl-PL');
-            // Zachowujemy indeks oryginalnej tablicy, żeby wyszukiwanie i filtry
-            // nie otwierały innego filmu, gdy wpis nie ma własnego ID.
-            const films=getFilms().map((film,originalIndex)=>({film,originalIndex})).filter(({film:f})=>{
-                const age=filmAgeRating(f.age);
-                return (activeFilmFilter==='all'||age===activeFilmFilter)&&String(f.title||'').toLocaleLowerCase('pl-PL').includes(query);
-            });
+            const films=getFilms().filter(f=>{const age=filmAgeRating(f.age);return (activeFilmFilter==='all'||age===activeFilmFilter)&&String(f.title||'').toLocaleLowerCase('pl-PL').includes(query);});
             if(!films.length){root.innerHTML='<div class="news-empty">Brak filmów spełniających wybrane kryteria.</div>';return;}
-            root.innerHTML=films.map(({film:f,originalIndex})=>{
-                const access=filmAccess(f,now),release=access.release,remove=access.remove;
-                const released=!access.pending,expired=access.expired;
-                let status='';
-                if(expired)status='MATERIAŁ NIEDOSTĘPNY';
-                else if(!released)status=Number.isFinite(release)&&release>0?(String(f.status||'').toLowerCase()==='soon'?'WKRÓTCE • ':'PREMIERA • ')+filmRemaining(release-now):'PREMIERA • TERMIN DO USTALENIA';
-                else if(String(f.status||'').toLowerCase()==='premiere')status='PREMIERA';
-                else if(remove&&remove-now<7*86400000)status='WKRÓTCE ZNIKA';
+            root.innerHTML=films.map((f,index)=>{
+                const release=f.releaseAt?filmTimestamp(f.releaseAt):0;const remove=f.removeAt?filmTimestamp(f.removeAt):0;
+                const invalidRelease=!!f.releaseAt&&!Number.isFinite(release);
+                const released=!f.releaseAt||(!invalidRelease&&now>=release);
+                const expired=!!f.removeAt&&(!Number.isFinite(remove)||now>=remove);const canWatch=released&&!expired;
+                let status='';if(expired)status='MATERIAŁ NIEDOSTĘPNY';else if(invalidRelease)status='PREMIERA • SPRAWDŹ DATĘ';else if(!released)status=(f.status==='soon'?'WKRÓTCE • ':'PREMIERA • ')+filmRemaining(release-now);else if(f.status==='premiere')status='PREMIERA';else if(remove&&Number.isFinite(remove)&&remove-now<7*86400000)status='WKRÓTCE ZNIKA';
                 const thumb=f.thumbnail?`<img src="${filmEscape(f.thumbnail)}" alt="Miniatura: ${filmEscape(f.title)}" loading="lazy" onerror="this.remove()">`:'<div class="film-poster-fallback"><i class="fa-solid fa-film"></i></div>';
                 const dateLine=[f.year||'',f.duration||''].filter(Boolean).join(' • ');
-                const filmId=String(f.id||originalIndex);
-                const button=expired?'<button class="film-action" disabled>Materiał niedostępny</button>':!released?`<button class="film-action" disabled><i class="fa-regular fa-clock"></i> ${Number.isFinite(release)&&release>0?'Premiera: '+filmEscape(filmDate(f.releaseAt)):'Premiera — termin do ustalenia'}</button>`:`<button class="film-action" onclick="openFilm('${filmEscape(filmId)}')"><i class="fa-solid fa-play"></i> Oglądaj</button>`;
-                const releaseLabel=filmHasValue(f.releaseAt)?' • '+(released?'Dostępny od '+filmDate(f.releaseAt):'Premiera '+filmDate(f.releaseAt)):'';
-                return `<article class="film-card"><div class="film-poster">${thumb}<div class="film-badges"><span class="film-badge age">${filmEscape(filmAgeRating(f.age))}</span>${status?`<span class="film-badge ${!released?'premiere':''}">${filmEscape(status)}</span>`:''}</div></div><div class="film-card-body"><h3>${filmEscape(f.title||'Bez tytułu')}</h3><div class="film-meta">${filmEscape(dateLine+releaseLabel)}</div><p class="film-description">${filmEscape(f.description||'')}</p>${remove&&!expired?`<p class="film-meta" style="margin-top:8px;color:var(--gold)"><i class="fa-regular fa-hourglass-half"></i> Dostępny do: ${filmEscape(filmDate(f.removeAt))}</p>`:''}${button}</div></article>`;
+                const button=expired?'<button class="film-action" disabled>Materiał niedostępny</button>':!released?`<button class="film-action" disabled><i class="fa-regular fa-clock"></i> Premiera: ${filmEscape(f.releaseAt?filmDate(f.releaseAt):'wkrótce')}</button>`:`<button class="film-action" onclick="openFilm('${filmEscape(f.id||String(index))}')"><i class="fa-solid fa-play"></i> Oglądaj</button>`;
+                return `<article class="film-card"><div class="film-poster">${thumb}<div class="film-badges"><span class="film-badge age">${filmEscape(filmAgeRating(f.age))}</span>${status?`<span class="film-badge ${!released?'premiere':''}">${filmEscape(status)}</span>`:''}</div></div><div class="film-card-body"><h3>${filmEscape(f.title||'Bez tytułu')}</h3><div class="film-meta">${filmEscape(dateLine)}${f.releaseAt?' • '+(released?'Dostępny od '+filmDate(f.releaseAt):'Premiera '+filmDate(f.releaseAt)):''}</div><p class="film-description">${filmEscape(f.description||'')}</p>${remove&&!expired?`<p class="film-meta" style="margin-top:8px;color:var(--gold)"><i class="fa-regular fa-hourglass-half"></i> Dostępny do: ${filmEscape(filmDate(f.removeAt))}</p>`:''}${button}</div></article>`;
             }).join('');
         }
         function openFilm(filmId){
-            const film=getFilms().find((f,index)=>String(f.id||index)===String(filmId));
+            const film=getFilms().find((f,index)=>(f.id||String(index))===filmId);
             if(!film)return;
-            const access=filmAccess(film,filmNow());
-            if(!access.allowed){
-                const message=access.expired?'Ten materiał nie jest już dostępny.':Number.isFinite(access.release)&&access.release>0?'Ten film będzie dostępny od '+filmDate(film.releaseAt)+'.':'Premiera tego filmu nie ma jeszcze ustawionego prawidłowego terminu.';
+            const now=filmNow(),release=film.releaseAt?filmTimestamp(film.releaseAt):0,remove=film.removeAt?filmTimestamp(film.removeAt):0;
+            const releaseInvalid=!!film.releaseAt&&!Number.isFinite(release);
+            const removeInvalid=!!film.removeAt&&!Number.isFinite(remove);
+            if(releaseInvalid||removeInvalid||(film.releaseAt&&now<release)||(film.removeAt&&now>=remove)){
+                const message=releaseInvalid?'Premiera ma nieprawidłową datę.':removeInvalid?'Data zakończenia dostępności jest nieprawidłowa.':film.releaseAt&&now<release?'Ten film będzie dostępny od '+filmDate(film.releaseAt)+'.':'Ten materiał nie jest już dostępny.';
                 alert(message);renderFilms();return;
             }
-            const url=String(film.playbackUrl||'').trim();
-            if(!url){alert('Film nie ma skonfigurowanego źródła odtwarzania.');return;}
-
-            const overlay=document.getElementById('film-player-overlay');
-            const frame=document.getElementById('film-player-frame');
+            const url=film.playbackUrl||'';if(!url){alert('Film nie ma jeszcze skonfigurowanego bezpośredniego adresu pliku MP4.');return;}
+            const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');
             document.getElementById('film-player-title').textContent=film.title||'Odtwarzacz';
             frame.innerHTML=`<div class="sg-player">
-                <video id="sg-film-video" playsinline webkit-playsinline="true" preload="metadata" aria-label="${filmEscape(film.title||'Odtwarzacz filmu')}"></video>
+                <video id="sg-film-video" playsinline webkit-playsinline="true" controls preload="auto" src="${filmEscape(url)}"></video>
                 <div class="sg-player-brand"><img src="logo.png" alt=""><span>STREFA GOLA</span></div>
                 <div class="sg-player-controls">
                     <button id="sg-film-toggle" type="button" aria-label="Odtwórz"><i class="fa-solid fa-play"></i></button>
@@ -2373,95 +2445,38 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                     <input class="sg-player-volume" id="sg-film-volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Głośność">
                     <button id="sg-film-fullscreen" type="button" aria-label="Pełny ekran"><i class="fa-solid fa-expand"></i></button>
                 </div>
-                <div class="sg-player-error" id="sg-film-error" hidden role="status" aria-live="polite">Nie udało się odtworzyć filmu. Sprawdź źródło filmu, dostępność pliku i zgodność formatu wideo.</div>
+                <div class="sg-player-error" id="sg-film-error" hidden role="status" aria-live="polite">
+                    Nie udało się odtworzyć filmu w tej przeglądarce. Spróbuj ponownie później.
+                </div>
             </div>`;
-
-            const player=frame.querySelector('.sg-player');
-            const video=frame.querySelector('#sg-film-video');
-            const mobileVideo=window.matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth<=760;
-            const toggle=frame.querySelector('#sg-film-toggle');
-            const seek=frame.querySelector('#sg-film-seek');
-            const volume=frame.querySelector('#sg-film-volume');
-            const current=frame.querySelector('#sg-film-current');
-            const duration=frame.querySelector('#sg-film-duration');
-            const mute=frame.querySelector('#sg-film-mute');
-            const error=frame.querySelector('#sg-film-error');
-
-            // Telefon: natywne przyciski Safari/Chrome. Komputer: własny pasek sterowania.
+            const player=frame.querySelector('.sg-player'),video=frame.querySelector('#sg-film-video');
+            // Mobilne Safari/Chrome lepiej obsługują natywne kontrolki i ręczne uruchomienie.
+            const mobileVideo=window.matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
             video.controls=mobileVideo;
-            video.autoplay=false;
-            video.preload='metadata';
-            video.playsInline=true;
             video.setAttribute('playsinline','');
             video.setAttribute('webkit-playsinline','');
-
-            const timeLabel=t=>{
-                if(!Number.isFinite(t))return '0:00';
-                const m=Math.floor(t/60),s=Math.floor(t%60);
-                return m+':'+String(s).padStart(2,'0');
-            };
-            const updatePlay=()=>{
-                if(toggle)toggle.innerHTML=video.paused?'<i class="fa-solid fa-play"></i>':'<i class="fa-solid fa-pause"></i>';
-            };
-            const playPause=()=>{
-                if(video.paused){
-                    // To wywołanie następuje wyłącznie po kliknięciu użytkownika.
-                    video.play().catch(()=>filmShowPlayerError(error,'Przeglądarka nie mogła uruchomić filmu. Użyj natywnego przycisku Play w oknie filmu.'));
-                }else video.pause();
-            };
-            if(toggle)toggle.addEventListener('click',playPause);
-            video.addEventListener('play',updatePlay);
-            video.addEventListener('pause',updatePlay);
+            const toggle=frame.querySelector('#sg-film-toggle');
+            const seek=frame.querySelector('#sg-film-seek'),volume=frame.querySelector('#sg-film-volume');
+            const current=frame.querySelector('#sg-film-current'),duration=frame.querySelector('#sg-film-duration');
+            const mute=frame.querySelector('#sg-film-mute'),error=frame.querySelector('#sg-film-error');
+            const timeLabel=t=>{if(!Number.isFinite(t))return '0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');};
+            const updatePlay=()=>{const playing=!video.paused;toggle.innerHTML=playing?'<i class="fa-solid fa-pause"></i>':'<i class="fa-solid fa-play"></i>';};
+            const playPause=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
+            toggle.addEventListener('click',playPause);
+            video.addEventListener('play',updatePlay);video.addEventListener('pause',updatePlay);
             video.addEventListener('loadedmetadata',()=>{duration.textContent=timeLabel(video.duration);});
-            video.addEventListener('timeupdate',()=>{
-                current.textContent=timeLabel(video.currentTime);
-                if(Number.isFinite(video.duration)&&video.duration>0)seek.value=String(video.currentTime/video.duration*1000);
-            });
-            seek.addEventListener('input',()=>{
-                if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=Number(seek.value)/1000*video.duration;
-            });
+            video.addEventListener('timeupdate',()=>{current.textContent=timeLabel(video.currentTime);if(Number.isFinite(video.duration)&&video.duration>0)seek.value=String(video.currentTime/video.duration*1000);});
+            seek.addEventListener('input',()=>{if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=Number(seek.value)/1000*video.duration;});
             volume.addEventListener('input',()=>{video.volume=Number(volume.value);video.muted=video.volume===0;});
-            mute.addEventListener('click',()=>{
-                video.muted=!video.muted;
-                mute.innerHTML=video.muted?'<i class="fa-solid fa-volume-xmark"></i>':'<i class="fa-solid fa-volume-high"></i>';
-            });
-            frame.querySelector('#sg-film-fullscreen').addEventListener('click',()=>{
-                if(document.fullscreenElement)document.exitFullscreen?.();
-                else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
-                else if(player.requestFullscreen)player.requestFullscreen().catch(()=>{});
-            });
-            video.addEventListener('error',()=>{
-                const code=video.error?.code;
-                const message=code===3
-                    ?'Film został pobrany, ale przeglądarka nie potrafi go odkodować. Plik powinien być zapisany jako MP4 H.264/AAC.'
-                    :code===4
-                    ?'Źródło nie jest obsługiwanym plikiem wideo albo serwer podaje niewłaściwy typ pliku.'
-                    :'Nie udało się załadować filmu. Sprawdź dostępność pliku i ustawienia hostingu.';
-                filmShowPlayerError(error,message);
-            });
+            mute.addEventListener('click',()=>{video.muted=!video.muted;mute.innerHTML=video.muted?'<i class="fa-solid fa-volume-xmark"></i>':'<i class="fa-solid fa-volume-high"></i>';});
+            frame.querySelector('#sg-film-fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else player.requestFullscreen?.();});
+            video.addEventListener('error',()=>{error.hidden=false;});
             video.addEventListener('loadeddata',()=>{error.hidden=true;});
-
-            overlay.classList.add('active');
-            overlay.setAttribute('aria-hidden','false');
-            document.body.style.overflow='hidden';
-
-            // Ładujemy materiał dopiero po pokazaniu okna, ale NIGDY go automatycznie nie uruchamiamy.
-            const attachSource=()=>{
-                if(!video.getAttribute('src')){
-                    video.setAttribute('src',url);
-                    video.load();
-                }
-            };
-            if(window.requestAnimationFrame)requestAnimationFrame(attachSource);
-            else attachSource();
+            overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+            // Brak autoplay na każdym urządzeniu. Film uruchamia wyłącznie użytkownik przyciskiem Play.
+            video.autoplay=false;
         }
-        function filmShowPlayerError(errorBox,message){if(!errorBox)return;errorBox.textContent=message;errorBox.hidden=false;}
-        function closeFilmPlayer(){
-            const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');
-            if(frame){const video=frame.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();}frame.innerHTML='';}
-            if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');}
-            document.body.style.overflow='';
-        }
+        function closeFilmPlayer(){const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');if(frame){const video=frame.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();}frame.innerHTML='';}if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');}document.body.style.overflow='';}
         document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFilmPlayer();});
 
         let user=null;
@@ -3792,6 +3807,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
 
         // Wymuszone ładowanie już przy wejściu na stronę.
         window.addEventListener('load', preloadSiteData);
+        // Otwórz sekcję wskazaną przez adres URL po załadowaniu skryptów.
+        openRouteFromUrl();
 
     </script>
 </body>

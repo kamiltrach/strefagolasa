@@ -568,7 +568,8 @@
         .film-player-frame video{width:100%;height:100%;border:0;display:block;background:#000;object-fit:contain;color-scheme:dark}
         .film-player-frame iframe{width:100%;height:100%;border:0;display:block}
         .sg-player{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center}
-        .sg-player video{width:100%;height:100%;object-fit:contain}
+        .sg-player video{width:100%;height:100%;object-fit:contain;touch-action:manipulation}
+        @media(max-width:700px){.sg-player-controls{display:none!important}.sg-player video{object-fit:contain;background:#000}.sg-player{min-height:180px}}
         .sg-player-brand{position:absolute;top:14px;left:15px;z-index:3;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:9px;background:rgba(11,22,44,.88);border:1px solid rgba(126,211,33,.45);color:#fff;font-size:12px;font-weight:900;letter-spacing:.3px;pointer-events:none}
         .sg-player-brand img{width:25px;height:25px;object-fit:contain}
         .sg-player-controls{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:38px 15px 13px;background:linear-gradient(transparent,rgba(0,0,0,.92));display:flex;align-items:center;gap:11px;color:#fff}
@@ -2308,7 +2309,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');
             document.getElementById('film-player-title').textContent=film.title||'Odtwarzacz';
             frame.innerHTML=`<div class="sg-player">
-                <video id="sg-film-video" playsinline preload="metadata" src="${filmEscape(url)}"></video>
+                <video id="sg-film-video" playsinline webkit-playsinline controls preload="metadata" controlslist="nodownload" src="${filmEscape(url)}"></video>
                 <div class="sg-player-brand"><img src="logo.png" alt=""><span>STREFA GOLA</span></div>
                 <div class="sg-player-controls">
                     <button id="sg-film-toggle" type="button" aria-label="Odtwórz"><i class="fa-solid fa-play"></i></button>
@@ -2328,7 +2329,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const mute=frame.querySelector('#sg-film-mute'),error=frame.querySelector('#sg-film-error');
             const timeLabel=t=>{if(!Number.isFinite(t))return '0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');};
             const updatePlay=()=>{const playing=!video.paused;toggle.innerHTML=playing?'<i class="fa-solid fa-pause"></i>':'<i class="fa-solid fa-play"></i>';};
-            const playPause=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
+            const playPause=()=>{if(video.paused){const attempt=video.play();if(attempt&&typeof attempt.catch==='function')attempt.catch(()=>{error.hidden=false;error.textContent='Nie można uruchomić filmu. Dotknij przycisku odtwarzania w odtwarzaczu lub sprawdź format MP4.';});}else video.pause();};
             toggle.addEventListener('click',playPause);
             video.addEventListener('play',updatePlay);video.addEventListener('pause',updatePlay);
             video.addEventListener('loadedmetadata',()=>{duration.textContent=timeLabel(video.duration);});
@@ -2336,10 +2337,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             seek.addEventListener('input',()=>{if(Number.isFinite(video.duration)&&video.duration>0)video.currentTime=Number(seek.value)/1000*video.duration;});
             volume.addEventListener('input',()=>{video.volume=Number(volume.value);video.muted=video.volume===0;});
             mute.addEventListener('click',()=>{video.muted=!video.muted;mute.innerHTML=video.muted?'<i class="fa-solid fa-volume-xmark"></i>':'<i class="fa-solid fa-volume-high"></i>';});
-            frame.querySelector('#sg-film-fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else player.requestFullscreen?.();});
+            frame.querySelector('#sg-film-fullscreen').addEventListener('click',()=>{if(document.fullscreenElement)document.exitFullscreen?.();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();else if(player.requestFullscreen)player.requestFullscreen();});
             video.addEventListener('error',()=>{error.hidden=false;});
             overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-            video.play().catch(()=>{});
+            // Na telefonach nie uruchamiamy filmu automatycznie: iOS/Android wymagają gestu użytkownika. Użytkownik korzysta z natywnych kontrolek wideo.
+            if(window.matchMedia('(max-width: 700px)').matches){video.controls=true;}else{video.controls=false;}
         }
         function closeFilmPlayer(){const overlay=document.getElementById('film-player-overlay'),frame=document.getElementById('film-player-frame');if(frame){const video=frame.querySelector('video');if(video){video.pause();video.removeAttribute('src');video.load();}frame.innerHTML='';}if(overlay){overlay.classList.remove('active');overlay.setAttribute('aria-hidden','true');}document.body.style.overflow='';}
         document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFilmPlayer();});

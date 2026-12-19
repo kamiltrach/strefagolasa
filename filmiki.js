@@ -6,16 +6,16 @@
 window.FILMY = [
   {
     id: "film-001",
-    title: "Mój pierwszy film",
+    title: "Podsumowanie Kolejek Podkarpackich Lig",
     age: "12+", // 7+, 12+, 16+ lub 18+
     year: 2026,
-    thumbnail: "", // bezpośredni link do plakatu/miniatury
-    description: "Tutaj wpisz opis filmu.",
+    thumbnail: "https://i9.ytimg.com/vi/GSnMPn3GiKM/mqdefault.jpg?v=6a9fd27c&sqp=CLCSmtkG&rs=AOn4CLBvldEZafEHH2kuvOCxrW8UHD6O6g", // bezpośredni link do plakatu/miniatury
+    description: "Podsumowanie pierwszych koeljek najwyższych lig na podkarpaciu.",
     duration: "",
     releaseAt: null, // null = dostępny od razu
     status: "normal", // "premiere", "soon" albo "normal"
     removeAt: null, // null = nie znika automatycznie
-    playbackUrl: "WKLEJ_TUTAJ_BEZPOSREDNI_LINK_DO_PLIKU_MP4",
+    playbackUrl: "https://files.catbox.moe/pii9vx.mp4",
     embed: "video"
   }
 ];

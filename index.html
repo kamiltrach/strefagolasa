@@ -571,7 +571,6 @@
         .sg-player video{width:100%;height:100%;object-fit:contain}
         .sg-player-brand{position:absolute;top:14px;left:15px;z-index:3;display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:9px;background:rgba(11,22,44,.88);border:1px solid rgba(126,211,33,.45);color:#fff;font-size:12px;font-weight:900;letter-spacing:.3px;pointer-events:none}
         .sg-player-brand img{width:25px;height:25px;object-fit:contain}
-        .sg-player-center{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border:1px solid rgba(126,211,33,.7);border-radius:50%;background:rgba(11,22,44,.88);color:#7ed321;font-size:23px;cursor:pointer;display:grid;place-items:center}
         .sg-player-controls{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:38px 15px 13px;background:linear-gradient(transparent,rgba(0,0,0,.92));display:flex;align-items:center;gap:11px;color:#fff}
         .sg-player-controls button{border:0;background:transparent;color:#fff;cursor:pointer;font-size:17px;padding:5px}
         .sg-player-controls input[type=range]{accent-color:#7ed321;cursor:pointer;min-width:0}
@@ -579,7 +578,7 @@
         .sg-player-time{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
         .sg-player-volume{width:76px}
         .sg-player-error{position:absolute;z-index:5;inset:auto 15px 70px;text-align:center;color:#fff;background:rgba(130,20,20,.88);padding:10px;border-radius:8px;font-size:13px}
-        @media(max-width:600px){.sg-player-brand{top:8px;left:8px}.sg-player-controls{gap:5px;padding:28px 8px 8px}.sg-player-volume{width:48px}.sg-player-time{font-size:10px}.sg-player-center{width:50px;height:50px}}
+        @media(max-width:600px){.sg-player-brand{top:8px;left:8px}.sg-player-controls{gap:5px;padding:28px 8px 8px}.sg-player-volume{width:48px}.sg-player-time{font-size:10px}}
         .film-player-note{padding:10px 15px;color:var(--muted);font-size:.72rem}
         @media(max-width:1050px){.films-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}}
         @media(max-width:720px){#films{padding:25px 13px 34px;border-radius:14px}.films-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.film-card-body{padding:12px}.film-card-body h3{font-size:.9rem}.film-description{font-size:.72rem}.films-filter{gap:5px}.films-filter button{padding:8px 11px}}
@@ -2311,7 +2310,6 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             frame.innerHTML=`<div class="sg-player">
                 <video id="sg-film-video" playsinline preload="metadata" src="${filmEscape(url)}"></video>
                 <div class="sg-player-brand"><img src="logo.png" alt=""><span>STREFA GOLA</span></div>
-                <button class="sg-player-center" id="sg-film-big-play" type="button" aria-label="Odtwórz"><i class="fa-solid fa-play"></i></button>
                 <div class="sg-player-controls">
                     <button id="sg-film-toggle" type="button" aria-label="Odtwórz"><i class="fa-solid fa-play"></i></button>
                     <span class="sg-player-time" id="sg-film-current">0:00</span>
@@ -2324,14 +2322,14 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 <div class="sg-player-error" id="sg-film-error" hidden>Nie udało się załadować filmu. Sprawdź bezpośredni link do pliku MP4.</div>
             </div>`;
             const player=frame.querySelector('.sg-player'),video=frame.querySelector('#sg-film-video');
-            const toggle=frame.querySelector('#sg-film-toggle'),big=frame.querySelector('#sg-film-big-play');
+            const toggle=frame.querySelector('#sg-film-toggle');
             const seek=frame.querySelector('#sg-film-seek'),volume=frame.querySelector('#sg-film-volume');
             const current=frame.querySelector('#sg-film-current'),duration=frame.querySelector('#sg-film-duration');
             const mute=frame.querySelector('#sg-film-mute'),error=frame.querySelector('#sg-film-error');
             const timeLabel=t=>{if(!Number.isFinite(t))return '0:00';const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0');};
-            const updatePlay=()=>{const playing=!video.paused;toggle.innerHTML=playing?'<i class="fa-solid fa-pause"></i>':'<i class="fa-solid fa-play"></i>';big.innerHTML=playing?'':'<i class="fa-solid fa-play"></i>';big.hidden=playing;};
+            const updatePlay=()=>{const playing=!video.paused;toggle.innerHTML=playing?'<i class="fa-solid fa-pause"></i>':'<i class="fa-solid fa-play"></i>';};
             const playPause=()=>{if(video.paused)video.play().catch(()=>{});else video.pause();};
-            toggle.addEventListener('click',playPause);big.addEventListener('click',playPause);video.addEventListener('click',playPause);
+            toggle.addEventListener('click',playPause);
             video.addEventListener('play',updatePlay);video.addEventListener('pause',updatePlay);
             video.addEventListener('loadedmetadata',()=>{duration.textContent=timeLabel(video.duration);});
             video.addEventListener('timeupdate',()=>{current.textContent=timeLabel(video.currentTime);if(Number.isFinite(video.duration)&&video.duration>0)seek.value=String(video.currentTime/video.duration*1000);});

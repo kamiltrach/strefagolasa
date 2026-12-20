@@ -9,7 +9,7 @@ window.FILMY = [
     title: "Podsumowanie połowy sezonu 2026/2027 na podkarpaciu",
     age: "12+", // 7+, 12+, 16+ lub 18+
     year: 2026,
-    thumbnail: "https://i9.ytimg.com/vi/BvCSKgt8HEA/mqdefault.jpg?v=6b26b5f9&sqp=CLjrmtkG&rs=AOn4CLAS3WKT_TRR4aQKaMYWMC3EPsh9qA", // link do miniatury
+    thumbnail: "https://i.postimg.cc/Kvs4kCrJ/obraz-2026-12-20-113931924.png", // link do miniatury
     description: "",
     duration: "",
     releaseAt: "2027-01-04T16:00:00", // null = dostępny od razu
@@ -23,7 +23,7 @@ window.FILMY = [
     title: "Podsumowanie Kolejek Podkarpackich Lig",
     age: "12+", // 7+, 12+, 16+ lub 18+
     year: 2026,
-    thumbnail: "https://i9.ytimg.com/vi/GSnMPn3GiKM/mqdefault.jpg?v=6a9fd27c&sqp=CLCSmtkG&rs=AOn4CLBvldEZafEHH2kuvOCxrW8UHD6O6g", // bezpośredni link do plakatu/miniatury
+    thumbnail: "https://i.postimg.cc/CMrwmkBN/obraz-2026-12-20-114110838.png", // bezpośredni link do plakatu/miniatury
     description: "Podsumowanie pierwszych kolejek najwyższych lig na podkarpaciu.",
     duration: "",
     releaseAt: null, // null = dostępny od razu

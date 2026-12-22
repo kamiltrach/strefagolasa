@@ -1032,6 +1032,8 @@ Orzeł vs Wisłoka, 2026-09-21, 17:00, 0:0"></textarea>
                             <p style="font-size:0.72rem;color:var(--muted);margin-top:0.8rem;">Każdy wpis trafi jako zakończony mecz i zostanie uwzględniony w automatycznej tabeli.</p>
                         </div>
                         <h3 style="font-size:0.75rem;color:var(--muted);margin-bottom:1.1rem;text-transform:uppercase;letter-spacing:1.2px;">Baza Spotkań</h3>
+                        <button class="btn" onclick="removeDuplicateMatches()" style="background:#ff6b6b;color:#fff;margin-bottom:1rem;">Usuń wszystkie zduplikowane mecze</button>
+                        <p id="dedupe-match-status" style="font-size:.78rem;color:var(--muted);margin-bottom:1rem;"></p>
                         <div id="admin-mlist" class="grid"></div>
                     </div>
 
@@ -3050,6 +3052,86 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             return (text||'').split(/\r?\n/).map((line,i)=>({line:line.trim(),number:i+1})).filter(x=>x.line);
         }
 
+        function matchDateMs(value){
+            if(!value) return NaN;
+            if(value.toDate) return value.toDate().getTime();
+            if(value.seconds) return value.seconds*1000;
+            return new Date(value).getTime();
+        }
+        function matchIdentity(data){
+            const ms=matchDateMs(data.date);
+            if(!Number.isFinite(ms)) return '';
+            // Identyfikator obejmuje ligę, kolejność gospodarza/gościa oraz dokładny termin.
+            return [String(data.league||''),normalizeTeamName(data.homeTeam),normalizeTeamName(data.awayTeam),Math.floor(ms/60000)].join('|');
+        }
+        async function getAllMatchDocs(){
+            const all=[];
+            const one=await window.db.collection('matches').limit(10000).get();
+            one.forEach(d=>all.push({ref:d.ref,id:d.id,_db:'db1',data:d.data()}));
+            if(window.db2){
+                try{
+                    const two=await window.db2.collection('matches').limit(10000).get();
+                    two.forEach(d=>all.push({ref:d.ref,id:d.id,_db:'db2',data:d.data()}));
+                }catch(e){console.warn('Nie udało się odczytać drugiej bazy meczów',e);}
+            }
+            return all;
+        }
+        function chooseCanonicalMatch(items){
+            // Zachowaj mecz z wynikiem; w razie remisu preferuj rekord z większą liczbą danych.
+            return [...items].sort((a,b)=>{
+                const af=a.data.scoreHome!=null && a.data.scoreAway!=null ? 1:0;
+                const bf=b.data.scoreHome!=null && b.data.scoreAway!=null ? 1:0;
+                if(af!==bf) return bf-af;
+                const ac=Object.keys(a.data||{}).length, bc=Object.keys(b.data||{}).length;
+                return bc-ac;
+            })[0];
+        }
+        async function removeDuplicateMatches(){
+            if(!user) return;
+            const status=document.getElementById('dedupe-match-status');
+            status.textContent='Sprawdzanie bazy spotkań…';
+            try{
+                const docs=await getAllMatchDocs();
+                const groups=new Map();
+                docs.forEach(item=>{
+                    const key=matchIdentity(item.data);
+                    if(!key) return;
+                    if(!groups.has(key)) groups.set(key,[]);
+                    groups.get(key).push(item);
+                });
+                const duplicates=[...groups.values()].filter(g=>g.length>1);
+                const count=duplicates.reduce((n,g)=>n+g.length-1,0);
+                if(!count){status.textContent=`Gotowe. Nie znaleziono duplikatów (sprawdzono ${docs.length} meczów).`;return;}
+                if(!confirm(`Znaleziono ${count} zduplikowanych rekordów w ${duplicates.length} grupach. Z każdego meczu pozostanie jeden wpis. Zachowam wynik, jeśli któryś duplikat go posiada. Usunąć duplikaty?`)){
+                    status.textContent=`Znaleziono ${count} duplikatów. Nie wprowadzono zmian.`;return;
+                }
+                const toDelete=[]; const leagues=new Set();
+                duplicates.forEach(group=>{
+                    const keep=chooseCanonicalMatch(group);
+                    group.filter(x=>x!==keep).forEach(x=>{toDelete.push(x);if(x.data.league)leagues.add(x.data.league);});
+                });
+                for(let i=0;i<toDelete.length;i+=400){
+                    const chunk=toDelete.slice(i,i+400);
+                    const batches=new Map();
+                    chunk.forEach(x=>{
+                        const db=x._db==='db2'?window.db2:window.db;
+                        if(!batches.has(db)) batches.set(db,db.batch());
+                        batches.get(db).delete(x.ref);
+                    });
+                    for(const batch of batches.values()) await batch.commit();
+                }
+                for(const league of leagues) await recalculateStandings(league);
+                status.textContent=`Usunięto ${toDelete.length} duplikatów. Pozostawiono po jednym wpisie każdego meczu.`;
+                await Promise.all([loadAdminM(),refreshMatches()]);
+            }catch(e){console.error(e);status.textContent='Nie udało się usunąć duplikatów. Sprawdź uprawnienia do odczytu i usuwania meczów.';}
+        }
+        async function findExistingMatch(league,home,away,date){
+            const key=matchIdentity({league,homeTeam:home,awayTeam:away,date});
+            if(!key) return null;
+            const docs=await getAllMatchDocs();
+            return docs.find(x=>matchIdentity(x.data)===key)||null;
+        }
+
         async function saveMatchesBulk(){
             if(!user) return;
             const league=document.getElementById('mb-league').value;
@@ -3065,6 +3147,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 const date=parseBulkDate(parts[1],parts[2]);
                 if(!home||!away||!date){errors.push(`Linia ${item.number}`);continue;}
                 try{
+                    const existing=await findExistingMatch(league,home,away,date);
+                    if(existing){errors.push(`Linia ${item.number} (mecz już istnieje)`);continue;}
                     await dbase.collection('matches').add({homeTeam:home,awayTeam:away,scoreHome:null,scoreAway:null,status:'upcoming',league,date:firebase.firestore.Timestamp.fromDate(date)});
                     added++;
                 }catch(e){errors.push(`Linia ${item.number}`);}
@@ -3169,6 +3253,8 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 const parsed=parseBulkResultLine(item.line);
                 if(!parsed){errors.push(`Linia ${item.number}`);continue;}
                 try{
+                    const existing=await findExistingMatch(league,parsed.home,parsed.away,parsed.date);
+                    if(existing){errors.push(`Linia ${item.number} (mecz już istnieje — użyj aktualizacji wyników)`);continue;}
                     await dbase.collection('matches').add({
                         homeTeam:parsed.home,
                         awayTeam:parsed.away,
@@ -3241,6 +3327,10 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                         await newDbase.collection('matches').doc(id).update(data);
                     }
                 } else {
+                    if(!data.homeTeam.trim() || !data.awayTeam.trim()) { alert('Wpisz obie drużyny.'); return; }
+                    const matchDate=dateVal?new Date(dateVal):new Date();
+                    const existing=await findExistingMatch(newLeague,data.homeTeam,data.awayTeam,matchDate);
+                    if(existing){alert('Taki mecz już istnieje w bazie (ta sama liga, drużyny i termin). Nie dodano duplikatu.');return;}
                     await newDbase.collection('matches').add(data);
                 }
                 await recalculateStandings(newLeague);

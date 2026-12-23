@@ -997,10 +997,10 @@
                         </div>
                         <div class="card" style="margin-bottom:2rem;">
                             <h3 style="font-size:0.75rem;color:#ff6b6b;margin-bottom:1.2rem;text-transform:uppercase;letter-spacing:1.2px;">Szybkie usuwanie meczu</h3>
-                            <p style="color:var(--muted);font-size:0.78rem;margin-bottom:1rem;">Wpisz jeden mecz w linii: Gospodarz vs Gość, RRRR-MM-DD. Godzina jest opcjonalna.</p>
-                            <textarea id="quick-delete-match" placeholder="Tanew Harasiuki vs PUKS Francesco Jelna, 2026-09-26
-Orzeł vs Wisłoka, 2026-09-27
-Legia II vs Stal, 2026-09-28" rows="5"></textarea>
+                            <p style="color:var(--muted);font-size:0.78rem;margin-bottom:1rem;">Wpisz jeden mecz w linii: Gospodarz vs Gość, RRRR-MM-DD, wynik (np. 2:1). Wynik jest opcjonalny.</p>
+                            <textarea id="quick-delete-match" placeholder="Tanew Harasiuki vs PUKS Francesco Jelna, 2026-09-26, 2:1
+Orzeł vs Wisłoka, 2026-09-27, 0:0
+Legia II vs Stal, 2026-09-28, 3:2" rows="5"></textarea>
                             <button class="btn" onclick="quickDeleteMatch()" style="background:#ff6b6b;color:#fff;">Usuń mecz</button>
                             <p id="quick-delete-status" style="margin-top:0.8rem;font-size:0.78rem;text-align:center;"></p>
                         </div>
@@ -3391,7 +3391,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const parsed=[];
             const errors=[];
             lines.forEach((line,i)=>{
-                const match=line.match(/^(.+?)\s+vs\s+(.+?),\s*(\d{4}-\d{2}-\d{2})(?:,\s*(\d{2}:\d{2}))?$/);
+                const match=line.match(/^(.+?)\s+vs\s+(.+?),\s*(\d{4}-\d{2}-\d{2})(?:,\s*(\d+):(\d+))?$/);
                 if(!match){
                     errors.push(`Linia ${i+1}`);
                     return;
@@ -3401,13 +3401,13 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                     home:match[1].trim(),
                     away:match[2].trim(),
                     date:match[3],
-                    time:match[4] || null,
-                    targetMs:match[4] ? new Date(match[3]+'T'+match[4]).getTime() : null
+                    scoreHome:match[4] !== undefined ? Number(match[4]) : null,
+                    scoreAway:match[5] !== undefined ? Number(match[5]) : null
                 });
             });
 
             if(errors.length){
-                status.textContent=`Nieprawidłowy format w: ${errors.join(', ')}. Każdy mecz wpisz w osobnej linii: Gospodarz vs Gość, 2026-09-26 (godzina opcjonalna)`;
+                status.textContent=`Nieprawidłowy format w: ${errors.join(', ')}. Każdy mecz wpisz w osobnej linii: Gospodarz vs Gość, 2026-09-26 (wynik opcjonalny)`;
                 status.style.color='#ff6b6b';
                 return;
             }
@@ -3436,7 +3436,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                         if((d.homeTeam||'').trim()!==item.home || (d.awayTeam||'').trim()!==item.away || !d.date) return false;
                         const ms=d.date.toDate ? d.date.toDate().getTime() : new Date(d.date).getTime();
                         if(!Number.isFinite(ms)) return false;
-                        if(item.time) return Math.abs(ms-item.targetMs)<=60000;
+                        if(item.scoreHome !== null && (d.scoreHome == null || d.scoreAway == null || Number(d.scoreHome)!==item.scoreHome || Number(d.scoreAway)!==item.scoreAway)) return false;
                         const date=new Date(ms);
                         const localDay=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
                         return localDay===item.date;

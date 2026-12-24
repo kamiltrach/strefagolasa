@@ -1651,7 +1651,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(!c1) return;
             try{
                 await loadCrests();
-                const s1 = await window.db.collection('matches').orderBy('date','asc').limit(1300).get();
+                const s1 = await window.db.collection('matches').orderBy('date','asc').limit(9600).get();
                 let allM = s1.docs.map(d=>({id:d.id, _db:'db1', ...d.data()}));
                 if (window.db2) {
                     try {

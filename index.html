@@ -3890,6 +3890,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
     </script>
 
 <style>
+.sg-clickable{cursor:pointer}
 #sg-match-overlay{position:fixed;inset:0;z-index:99999;background:#000a;display:none;align-items:center;justify-content:center;padding:12px}
 #sg-match-overlay .sg-panel{background:#101b2c;color:#fff;border:1px solid #35445a;border-radius:20px;width:min(620px,100%);max-height:90dvh;overflow:auto;padding:22px;box-shadow:0 20px 70px #0008}
 #sg-match-overlay button,#sg-match-overlay input,#sg-match-overlay select{font:inherit;border-radius:8px;padding:9px;border:1px solid #46546b;background:#202e42;color:white}
@@ -3946,9 +3947,10 @@ async function open(m){
  ref=db.collection('matches').doc(m.id);overlay.style.display='flex';document.body.style.overflow='hidden';body.innerHTML='<p>Ładowanie profilu…</p>';
  try{await reload()}catch(e){if(n===seq){events=[];render();body.insertAdjacentHTML('beforeend','<p>Nie udało się pobrać zdarzeń. Sprawdź uprawnienia Firestore.</p>')}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sg-match]');if(!b)return;const m=mc.find(x=>x.id===b.dataset.sgMatch&&x._db===b.dataset.sgDb);if(m)open(m)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sg-match]');if(!b||e.target.closest('.team-name,button,a,input,select'))return;const m=mc.find(x=>x.id===b.dataset.sgMatch&&String(x._db)===b.dataset.sgDb);if(m)open(m)});
 const original=matchCard;
-matchCard=function(m){return original(m).replace(/<\/div>\s*$/,`<button type="button" class="btn-sm" style="margin-top:12px;width:100%" data-sg-match="${esc(m.id)}" data-sg-db="${esc(m._db)}">Profil meczu →</button></div>`)};
+matchCard=function(m){return original(m).replace('<div class="card">',`<div class="card sg-clickable" data-sg-match="${esc(m.id)}" data-sg-db="${esc(m._db)}">`)};
+
 })();
 </script>
 

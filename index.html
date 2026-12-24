@@ -3890,60 +3890,38 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
     </script>
 
 <style>
-.sg-clickable{cursor:pointer}
-#sg-match-overlay{position:fixed;inset:0;z-index:99999;background:#000a;display:none;align-items:center;justify-content:center;padding:12px}
-#sg-match-overlay .sg-panel{background:#101b2c;color:#fff;border:1px solid #35445a;border-radius:20px;width:min(620px,100%);max-height:90dvh;overflow:auto;padding:22px;box-shadow:0 20px 70px #0008}
-#sg-match-overlay button,#sg-match-overlay input,#sg-match-overlay select{font:inherit;border-radius:8px;padding:9px;border:1px solid #46546b;background:#202e42;color:white}
-#sg-match-overlay button{cursor:pointer}
-#sg-match-overlay .sg-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-#sg-match-overlay .sg-event{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #35445a;overflow-wrap:anywhere}
-#sg-match-overlay .sg-form{display:grid;gap:9px;margin-top:16px}
-#sg-match-overlay .sg-score{text-align:center;font-size:1.35rem;font-weight:bold;margin:20px 0}
-#sg-match-overlay .sg-muted{color:#aab8ca;font-size:.9rem}
+.sg-clickable{cursor:pointer;transition:box-shadow .2s,transform .2s}.sg-clickable:hover{box-shadow:0 0 0 1px #e6b849;transform:translateY(-2px)}
+#sg-match-overlay{position:fixed;inset:0;z-index:99999;background:rgba(2,7,17,.78);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:12px;color:#f5f7fb}
+#sg-match-overlay *{box-sizing:border-box}#sg-match-overlay .sg-panel{background:#101b2c;border:1px solid #35445a;border-radius:24px;width:min(660px,100%);max-height:90dvh;overflow:auto;box-shadow:0 24px 80px #0009;animation:sg-in .2s ease-out} @keyframes sg-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+#sg-match-overlay .sg-head{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#101b2c;position:sticky;top:0;z-index:2;border-bottom:1px solid #35445a;font-size:1rem}
+#sg-close{border:1px solid #46546b;border-radius:50%;width:36px;height:36px;background:#202e42;color:white;cursor:pointer}
+.sg-hero{padding:24px 16px 18px;text-align:center;background:radial-gradient(ellipse at top,#344a65,#17263b 65%,#101b2c)}.sg-league{font-size:.78rem;color:#f3c65e;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.sg-teams{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:24px 0 18px}.sg-teams>div:not(.sg-center){display:flex;flex-direction:column;align-items:center;gap:10px;overflow-wrap:anywhere}.sg-teams .team-crest{width:64px;height:64px;object-fit:contain}.sg-center{display:flex;flex-direction:column;gap:5px}.sg-center small{font-size:.65rem;color:#c1ccdc;letter-spacing:.08em}.sg-center b{font-size:clamp(1.6rem,6vw,2.7rem);font-variant-numeric:tabular-nums}.sg-date{color:#b9c6d8;font-size:.85rem}.sg-content{padding:20px}.sg-content h3{margin:0 0 16px;color:#fff}.sg-empty{background:#1b293d;border:1px solid #334259;border-radius:14px;padding:20px;text-align:center;color:#b9c6d8}.sg-event{display:grid;grid-template-columns:42px 12px 1fr;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid #304057;overflow-wrap:anywhere}.sg-minute{color:#f3c65e;font-weight:700}.sg-dot{width:10px;height:10px;border-radius:50%;background:#f3c65e;margin-top:5px}.sg-event div div,.sg-event small,.sg-muted{color:#b9c6d8;font-size:.9rem}.sg-event b{color:#fff}.sg-content .sg-event:last-child{border:0}@media(max-width:480px){.sg-teams .team-crest{width:48px;height:48px}.sg-teams{gap:6px}.sg-content{padding:15px}}
 </style>
-<div id="sg-match-overlay" role="dialog" aria-modal="true" aria-label="Profil meczu">
-<div class="sg-panel"><div class="sg-head"><strong>Profil meczu</strong><button type="button" id="sg-close">✕</button></div><div id="sg-body"></div></div>
-</div>
+<div id="sg-match-overlay" role="dialog" aria-modal="true" aria-label="Profil meczu"><div class="sg-panel"><div class="sg-head"><strong>Centrum meczowe</strong><button type="button" id="sg-close" aria-label="Zamknij">✕</button></div><div id="sg-body"></div></div></div>
 <script>
 (()=>{
 const overlay=document.getElementById('sg-match-overlay'), body=document.getElementById('sg-body');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const types={goal:'⚽ Gol',yellow:'🟨 Żółta kartka',red:'🟥 Czerwona kartka',sub:'🔄 Zmiana',other:'• Inne'};
-let active=null, ref=null, events=[], seq=0, editing=null;
+const types={goal:'Gol',yellow:'Żółta kartka',red:'Czerwona kartka',sub:'Zmiana',other:'• Inne'};
+let active=null, ref=null, events=[], seq=0;
 function close(){seq++;overlay.style.display='none';active=null;document.body.style.overflow='';}
 document.getElementById('sg-close').onclick=close;
 overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close()});
 function render(){
  const m=active;if(!m)return;
- body.innerHTML=`<p class="sg-muted">${esc(L[m.league]||m.league)} · ${esc(m.date?.seconds?new Date(m.date.seconds*1000).toLocaleString('pl-PL'): 'Termin wkrótce')}</p>
- <div class="sg-score">${esc(m.homeTeam)}<br>${m.scoreHome==null||m.scoreAway==null?'vs':esc(m.scoreHome)+':'+esc(m.scoreAway)}<br>${esc(m.awayTeam)}</div>
- <h3>Przebieg meczu</h3><div id="sg-events">${events.length?events.map(e=>`<div class="sg-event"><b>${esc(e.minute)}′</b><div style="flex:1">${esc(types[e.type]||e.type)} · ${esc(e.team)}<br>${esc(e.player)} ${e.note?' — '+esc(e.note):''}</div>${user?`<button data-edit="${esc(e.id)}">Edytuj</button><button data-del="${esc(e.id)}">Usuń</button>`:''}</div>`).join(''):'<p class="sg-muted">Brak zdarzeń w tym meczu.</p>'}</div>
- ${user?`<form class="sg-form" id="sg-form"><strong>${editing?'Edytuj zdarzenie':'Dodaj zdarzenie'}</strong>
- <input name="minute" placeholder="Minuta np. 45+2" required maxlength="8">
- <select name="type">${Object.entries(types).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
- <select name="team"><option value="${esc(m.homeTeam)}">${esc(m.homeTeam)}</option><option value="${esc(m.awayTeam)}">${esc(m.awayTeam)}</option></select>
- <input name="player" placeholder="Imię i nazwisko zawodnika" required>
- <input name="note" placeholder="Dodatkowa informacja (opcjonalnie)">
- <button type="submit">Zapisz zdarzenie</button>${editing?'<button type="button" id="sg-cancel">Anuluj</button>':''}</form>`:''}`;
- const form=body.querySelector('#sg-form');
- if(form){
- const old=events.find(e=>e.id===editing);
- if(old)for(const k of ['minute','type','team','player','note'])form.elements[k].value=old[k]||'';
- form.onsubmit=async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form));if(!/^\d{1,3}(\+\d{1,2})?$/.test(data.minute)){alert('Podaj poprawną minutę.');return;}
- try{const r=editing?ref.collection('events').doc(editing):ref.collection('events').doc();await r.set(data);await reload();}catch(err){alert('Błąd zapisu: '+err.message)}};
- const cancel=body.querySelector('#sg-cancel');if(cancel)cancel.onclick=()=>{editing=null;render()};
- }
- body.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{editing=b.dataset.edit;render()});
- body.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(confirm('Usunąć zdarzenie?'))try{await ref.collection('events').doc(b.dataset.del).delete();await reload()}catch(e){alert(e.message)}});
+ const up=matchIsUpcoming(m), date=m.date?.seconds?new Date(m.date.seconds*1000).toLocaleString('pl-PL',{dateStyle:'long',timeStyle:'short'}):'Termin wkrótce';
+ const score=m.scoreHome==null||m.scoreAway==null?'VS':esc(m.scoreHome)+':'+esc(m.scoreAway);
+ body.innerHTML=`<div class="sg-hero"><div class="sg-league">${esc(L[m.league]||m.league)}</div><div class="sg-teams"><div>${crestImg(m.homeTeam)}<strong>${esc(m.homeTeam)}</strong></div><div class="sg-center"><small>${up?'NADCHODZĄCY':'WYNIK'}</small><b>${score}</b></div><div>${crestImg(m.awayTeam)}<strong>${esc(m.awayTeam)}</strong></div></div><div class="sg-date">${esc(date)}</div></div>
+ <div class="sg-content"><h3>Przebieg meczu</h3>${events.length?`<div class="sg-timeline">${events.map(e=>`<div class="sg-event"><span class="sg-minute">${esc(e.minute)}′</span><div class="sg-dot"></div><div><b>${esc(types[e.type]||e.type)}</b><div>${esc(e.player)} · ${esc(e.team)}</div>${e.note?`<small>${esc(e.note)}</small>`:''}</div></div>`).join('')}</div>`:`<div class="sg-empty">${up?'Zdarzenia pojawią się po rozpoczęciu spotkania.':'Brak zapisanych zdarzeń.'}</div>`}</div>`;
 }
 async function reload(){
  const n=seq, r=ref;const snap=await r.collection('events').get();if(n!==seq)return;
  events=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>{const v=x=>{const [m,t]=String(x.minute).split('+').map(Number);return m+(t||0)/100};return v(a)-v(b)});
- editing=null;render();
+ render();
 }
 async function open(m){
- active=m;editing=null;const n=++seq;const db=m._db==='db2'?window.db2:window.db;
+ active=m;events=[];const n=++seq;const db=m._db==='db2'?window.db2:window.db;
  ref=db.collection('matches').doc(m.id);overlay.style.display='flex';document.body.style.overflow='hidden';body.innerHTML='<p>Ładowanie profilu…</p>';
  try{await reload()}catch(e){if(n===seq){events=[];render();body.insertAdjacentHTML('beforeend','<p>Nie udało się pobrać zdarzeń. Sprawdź uprawnienia Firestore.</p>')}}
 }

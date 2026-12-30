@@ -1398,6 +1398,18 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             await window.db.collection(FUTSAL_GROUPS_COL).doc(id).set({seasonId,seasonName:season.name,leagueId:season.leagueId,leagueName:season.leagueName,name,qualifiers,leagueKey,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
             document.getElementById('futsal-group-name').value='';await loadFutsal();alert(`Dodano ${name}. Awans: ${qualifiers} drużyn.`);
         }
+        async function editFutsalGroup(id){
+            if(!user)return;const g=futsalGroups.find(x=>x.id===id);if(!g)return;
+            const name=prompt('Nowa nazwa grupy:',g.name);if(name===null)return;const clean=name.trim();if(!clean)return alert('Nazwa grupy nie może być pusta.');
+            if(futsalGroups.some(x=>x.id!==id&&x.seasonId===g.seasonId&&x.name.toLowerCase()===clean.toLowerCase()))return alert('Taka grupa już istnieje w tym sezonie.');
+            const q=prompt('Liczba miejsc awansujących z grupy:',String(g.qualifiers??0));if(q===null)return;const qualifiers=Math.max(0,Math.min(16,Number(q)||0));
+            try{await window.db.collection(FUTSAL_GROUPS_COL).doc(id).update({name:clean,qualifiers});await loadFutsal();alert('Zaktualizowano grupę.');}catch(e){console.error(e);alert('Nie udało się edytować grupy.');}
+        }
+        async function deleteFutsalGroup(id){
+            if(!user)return;const g=futsalGroups.find(x=>x.id===id);if(!g)return;
+            if(!confirm(`Usunąć grupę „${g.name}”? Mecze i statystyki już zapisane pod tą grupą nie zostaną automatycznie usunięte.`))return;
+            try{await window.db.collection(FUTSAL_GROUPS_COL).doc(id).delete();await loadFutsal();alert('Usunięto grupę.');}catch(e){console.error(e);alert('Nie udało się usunąć grupy.');}
+        }
         async function saveFutsalKnockout(){
             if(!user)return;const seasonId=document.getElementById('futsal-knockout-season').value,round=document.getElementById('futsal-knockout-round').value,raw=document.getElementById('futsal-knockout-teams').value.trim();
             const season=futsalSeasons.find(x=>x.id===seasonId);if(!season||!raw)return alert('Wybierz sezon i wpisz pary.');
@@ -1409,7 +1421,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const fill=(id,items,placeholder,fn)=>{const el=document.getElementById(id);if(!el)return;const old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${halowaEscape(x.id)}">${halowaEscape(x.leagueName?x.leagueName+' • '+x.name:x.name)}</option>`).join('');if(items.some(x=>x.id===old))el.value=old;};
             fill('futsal-season-league',futsalLeagues,'Wybierz ligę');fill('futsal-group-season',futsalSeasons,'Wybierz sezon');fill('futsal-knockout-season',futsalSeasons,'Wybierz sezon');
             const el=document.getElementById('futsal-admin-list');if(!el)return;
-            el.innerHTML=futsalLeagues.map(l=>`<div class="card" style="padding:13px;margin:8px 0"><b>${halowaEscape(l.name)}</b>${futsalSeasons.filter(x=>x.leagueId===l.id).map(se=>`<div style="margin:9px 0 0 10px"><strong>${halowaEscape(se.name)}</strong><div style="font-size:.8rem;color:var(--muted)">${futsalGroups.filter(g=>g.seasonId===se.id).map(g=>`${halowaEscape(g.name)} (awans: ${g.qualifiers})`).join(' • ')||'Brak grup'}</div>${futsalKnockout.filter(k=>k.seasonId===se.id).map(k=>`<div style="margin-top:5px"><b>${halowaEscape(k.round)}</b>: ${k.pairs.map(halowaEscape).join(' | ')}</div>`).join('')}</div>`).join('')}</div>`).join('')||'<p>Nie dodano jeszcze lig futsalu.</p>';
+            el.innerHTML=futsalLeagues.map(l=>`<div class="card" style="padding:13px;margin:8px 0"><b>${halowaEscape(l.name)}</b>${futsalSeasons.filter(x=>x.leagueId===l.id).map(se=>`<div style="margin:9px 0 0 10px"><strong>${halowaEscape(se.name)}</strong><div style="font-size:.8rem;color:var(--muted)">${futsalGroups.filter(g=>g.seasonId===se.id).map(g=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border)"><span>${halowaEscape(g.name)} (awans: ${g.qualifiers})</span><span style="display:flex;gap:5px"><button class="btn-sm" onclick="editFutsalGroup('${halowaEscape(g.id)}')">Edytuj</button><button class="btn-sm" style="color:#ff7777" onclick="deleteFutsalGroup('${halowaEscape(g.id)}')">Usuń</button></span></div>`).join('')||'Brak grup'}</div>${futsalKnockout.filter(k=>k.seasonId===se.id).map(k=>`<div style="margin-top:5px"><b>${halowaEscape(k.round)}</b>: ${k.pairs.map(halowaEscape).join(' | ')}</div>`).join('')}</div>`).join('')}</div>`).join('')||'<p>Nie dodano jeszcze lig futsalu.</p>';
         }
         function renderFutsalNav(){
             ['matches','table','stats'].forEach(section=>{
@@ -1552,13 +1564,24 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 input.value='';await loadHalowaSeasons();await loadAdminT();alert(`Dodano ${name} do sezonu ${season.name}.`);
             }catch(e){console.error(e);alert('Nie udało się dodać grupy. Sprawdź uprawnienia Firestore dla kolekcji halowaGroups.');}
         }
+        async function editHalowaGroup(id){
+            if(!user)return;const g=halowaGroups.find(x=>x.id===id);if(!g)return;
+            const name=prompt('Nowa nazwa grupy:',g.name);if(name===null)return;const clean=name.trim();if(!clean)return alert('Nazwa grupy nie może być pusta.');
+            if(halowaGroups.some(x=>x.id!==id&&x.seasonKey===g.seasonKey&&x.name.toLowerCase()===clean.toLowerCase()))return alert('Taka grupa już istnieje w tym sezonie.');
+            try{await window.db.collection(HALOWA_GROUP_COLLECTION).doc(id).update({name:clean});await loadHalowaSeasons();await loadAdminT();alert('Zaktualizowano nazwę grupy.');}catch(e){console.error(e);alert('Nie udało się edytować grupy.');}
+        }
+        async function deleteHalowaGroup(id){
+            if(!user)return;const g=halowaGroups.find(x=>x.id===id);if(!g)return;
+            if(!confirm(`Usunąć grupę „${g.name}”? Mecze i statystyki już zapisane pod tą grupą nie zostaną automatycznie usunięte.`))return;
+            try{await window.db.collection(HALOWA_GROUP_COLLECTION).doc(id).delete();await loadHalowaSeasons();await loadAdminT();alert('Usunięto grupę.');}catch(e){console.error(e);alert('Nie udało się usunąć grupy.');}
+        }
         function renderHalowaAdminSeasons(){
             const el=document.getElementById('halowa-season-list');if(!el)return;
             const select=document.getElementById('halowa-group-season');
             if(select){const old=select.value;select.innerHTML='<option value="">Wybierz sezon</option>'+halowaSeasons.map(x=>`<option value="${x.leagueKey}">${String(x.name).replace(/</g,'&lt;')}</option>`).join('');if(halowaSeasons.some(x=>x.leagueKey===old))select.value=old;}
             el.innerHTML=halowaSeasons.length?halowaSeasons.map(x=>{
                 const groups=halowaGroups.filter(g=>g.seasonKey===x.leagueKey);
-                return `<div class="card" style="padding:14px 15px;margin:8px 0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><strong>${String(x.name).replace(/</g,'&lt;')}</strong><span style="font-size:.7rem;color:var(--muted);">${groups.length} grup</span></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">${groups.length?groups.map(g=>`<span class="btn-sm" style="cursor:default;">${String(g.name).replace(/</g,'&lt;')}</span>`).join(''):'<span style="font-size:.75rem;color:var(--muted);">Brak grup — możesz dodać je powyżej.</span>'}</div></div>`;
+                return `<div class="card" style="padding:14px 15px;margin:8px 0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><strong>${String(x.name).replace(/</g,'&lt;')}</strong><span style="font-size:.7rem;color:var(--muted);">${groups.length} grup</span></div><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">${groups.length?groups.map(g=>`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border)"><strong>${halowaEscape(g.name)}</strong><span style="display:flex;gap:5px"><button class="btn-sm" onclick="editHalowaGroup('${halowaEscape(g.id)}')">Edytuj</button><button class="btn-sm" style="color:#ff7777" onclick="deleteHalowaGroup('${halowaEscape(g.id)}')">Usuń</button></span></div>`).join(''):'<span style="font-size:.75rem;color:var(--muted);">Brak grup — możesz dodać je powyżej.</span>'}</div></div>`;
             }).join(''):'<p style="color:var(--muted);font-size:.85rem;">Nie dodano jeszcze żadnego sezonu.</p>';
         }
 

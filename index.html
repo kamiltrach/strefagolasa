@@ -719,6 +719,9 @@
                 <div class="league-picker grp-halowa" style="display:none;">
                     <div id="halowa-nav-matches" class="halowa-switcher"></div>
                 </div>
+                <div class="league-picker grp-futsal" style="display:none;">
+                    <div id="futsal-nav-matches" class="halowa-switcher"></div>
+                </div>
             </div>
 
             <div style="display:flex; gap:10px; margin-bottom:1.5rem;" class="anim d1">
@@ -749,6 +752,9 @@
                 <div class="league-picker grp-halowa" style="display:none;">
                     <div id="halowa-nav-table" class="halowa-switcher"></div>
                 </div>
+                <div class="league-picker grp-futsal" style="display:none;">
+                    <div id="futsal-nav-table" class="halowa-switcher"></div>
+                </div>
             </div>
             <div class="table-container anim d1">
                 <div class="table-wrap">
@@ -772,6 +778,9 @@
                 <div class="league-picker grp-b" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-layer-group"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadStats(this.value,null)"><option value="b_przeworsk">Przeworsk</option><option value="b_jaroslaw">Jarosław</option><option value="b_rzeszow">Rzeszów</option><option value="b_debica_1">Dębica I</option><option value="b_debica_2">Dębica II</option><option value="b_krosno_1">Krosno I</option><option value="b_krosno_2">Krosno II</option><option value="b_krosno_3">Krosno III</option><option value="b_krosno_4">Krosno IV</option><option value="b_krosno_5">Krosno V</option><option value="b_lancut_1">Łańcut I</option><option value="b_lancut_2">Łańcut II</option><option value="b_mielec_1">Mielec I</option><option value="b_mielec_2">Mielec II</option><option value="b_kolbuszowa">Kolbuszowa</option><option value="b_stalowa_1">Stalowa Wola I</option><option value="b_stalowa_2">Stalowa Wola II</option><option value="b_stalowa_3">Stalowa Wola III</option></select></div>
                 <div class="league-picker grp-halowa" style="display:none;">
                     <div id="halowa-nav-stats" class="halowa-switcher"></div>
+                </div>
+                <div class="league-picker grp-futsal" style="display:none;">
+                    <div id="futsal-nav-stats" class="halowa-switcher"></div>
                 </div>
             </div>
 
@@ -1405,7 +1414,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         function renderFutsalNav(){
             ['matches','table','stats'].forEach(section=>{
                 const root=document.getElementById('futsal-nav-'+section);if(!root)return;
-                if(!futsalSeasons.length){root.innerHTML='<span class="halowa-switcher-empty">Ligi i sezony futsalu pojawią się po dodaniu ich w panelu redakcji.</span>';return;}
+                if(!futsalSeasons.length){root.innerHTML='<span class="halowa-switcher-title"><i class="fa-solid fa-trophy"></i> Ligi Futsalu</span><span class="halowa-switcher-empty">Ligi i sezony futsalu pojawią się po dodaniu ich w panelu redakcji.</span>';return;}
                 const season=futsalSeasons.find(x=>x.id===activeFutsalSeason)||futsalSeasons[0];activeFutsalSeason=season.id;
                 const groups=futsalGroups.filter(x=>x.seasonId===season.id);
                 root.innerHTML=`<label class="halowa-switcher-field"><span>Liga i sezon</span><select class="halowa-switcher-select" onchange="changeFutsalSeason('${section}',this.value)">${futsalSeasons.map(x=>`<option value="${halowaEscape(x.id)}" ${x.id===season.id?'selected':''}>${halowaEscape(x.leagueName+' • '+x.name)}</option>`).join('')}</select></label><label class="halowa-switcher-field"><span>${section==='matches'?'Etap / grupa':'Grupa'}</span><select class="halowa-switcher-select" onchange="changeFutsalGroup('${section}',this.value)">${groups.map(g=>`<option value="${halowaEscape(g.leagueKey)}">${halowaEscape(g.name)}</option>`).join('')}${section==='matches'?'<option value="__futsal_knockout">Faza pucharowa</option>':''}</select></label>`;
@@ -1577,7 +1586,23 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             const target = wrap.querySelector('.grp-' + grp);
             if(!target) return;
             target.style.display = grp === 'halowa' ? 'block' : 'flex';
-            if(grp === 'futsal') { target.style.display='block'; if(!activeFutsalSeason&&futsalSeasons.length)activeFutsalSeason=futsalSeasons[0].id; renderFutsalNav(); const season=futsalSeasons.find(x=>x.id===activeFutsalSeason); const group=season&&futsalGroups.find(x=>x.seasonId===season.id); if(group)runSelectedLeague(sectionId,group.leagueKey); return; }
+            if(grp === 'futsal') {
+                target.style.display='block';
+                if(!activeFutsalSeason && futsalSeasons.length) activeFutsalSeason=futsalSeasons[0].id;
+                renderFutsalNav();
+                const season=futsalSeasons.find(x=>x.id===activeFutsalSeason);
+                const group=season&&futsalGroups.find(x=>x.seasonId===season.id);
+                if(group) runSelectedLeague(sectionId,group.leagueKey);
+                else if(sectionId==='matches') {
+                    document.getElementById('upcoming-grid').innerHTML='<div class="news-empty">Brak grup w wybranym sezonie futsalu.</div>';
+                    document.getElementById('results-grid').innerHTML='';
+                } else if(sectionId==='table') {
+                    document.getElementById('tb').innerHTML='<tr><td colspan="5" style="text-align:center;padding:25px;color:var(--muted)">Brak grup w wybranym sezonie futsalu.</td></tr>';
+                } else if(sectionId==='stats') {
+                    document.getElementById('stats-tb').innerHTML='<tr><td colspan="5" style="text-align:center;padding:25px;color:var(--muted)">Brak grup w wybranym sezonie futsalu.</td></tr>';
+                }
+                return;
+            }
             if(grp === 'halowa') {
                 if(!activeHalowaSeason && halowaSeasons.length) activeHalowaSeason = halowaSeasons[0].leagueKey;
                 renderHalowaSeasonNav();

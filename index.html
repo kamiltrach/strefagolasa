@@ -711,6 +711,7 @@
                     <button class="grp-tab" onclick="switchGroup('matches', 'a', this)">A Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('matches', 'b', this)">B Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('matches', 'halowa', this)"><i class="fa-solid fa-futbol"></i> Liga Halowa</button>
+                    <button class="grp-tab" onclick="switchGroup('matches', 'futsal', this)"><i class="fa-solid fa-trophy"></i> Ligi Futsalu</button>
                 </div>
                 <div class="league-picker grp-okr"><label class="league-picker-label"><i class="fa-solid fa-futbol"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="filterM(this.value,null)"><option value="all">Wszystkie ligi</option><option value="iv_liga">IV Liga</option><option value="okr_jaroslaw">Okręg Jarosław</option><option value="okr_krosno">Okręg Krosno</option><option value="okr_rzeszow">Okręg Rzeszów</option><option value="okr_debica">Okręg Dębica</option><option value="okr_stalowa">Okręg Stalowa Wola</option></select></div>
                 <div class="league-picker grp-a" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-shield-halved"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="filterM(this.value,null)"><option value="a_przeworsk">Przeworsk</option><option value="a_jaroslaw">Jarosław</option><option value="a_rzeszow">Rzeszów</option><option value="a_debica">Dębica</option><option value="a_krosno_1">Krosno I</option><option value="a_krosno_2">Krosno II</option><option value="a_krosno_3">Krosno III</option><option value="a_lancut">Łańcut</option><option value="a_mielec">Mielec</option><option value="a_stalowa_1">Stalowa Wola I</option><option value="a_stalowa_2">Stalowa Wola II</option></select></div>
@@ -740,6 +741,7 @@
                     <button class="grp-tab" onclick="switchGroup('table', 'a', this)">A Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('table', 'b', this)">B Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('table', 'halowa', this)"><i class="fa-solid fa-futbol"></i> Liga Halowa</button>
+                    <button class="grp-tab" onclick="switchGroup('table', 'futsal', this)"><i class="fa-solid fa-trophy"></i> Ligi Futsalu</button>
                 </div>
                 <div class="league-picker grp-okr"><label class="league-picker-label"><i class="fa-solid fa-futbol"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadTable(this.value,null)"><option value="iv_liga">IV Liga</option><option value="okr_jaroslaw">Okręg Jarosław</option><option value="okr_krosno">Okręg Krosno</option><option value="okr_rzeszow">Okręg Rzeszów</option><option value="okr_debica">Okręg Dębica</option><option value="okr_stalowa">Okręg Stalowa Wola</option></select></div>
                 <div class="league-picker grp-a" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-shield-halved"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadTable(this.value,null)"><option value="a_przeworsk">Przeworsk</option><option value="a_jaroslaw">Jarosław</option><option value="a_rzeszow">Rzeszów</option><option value="a_debica">Dębica</option><option value="a_krosno_1">Krosno I</option><option value="a_krosno_2">Krosno II</option><option value="a_krosno_3">Krosno III</option><option value="a_lancut">Łańcut</option><option value="a_mielec">Mielec</option><option value="a_stalowa_1">Stalowa Wola I</option><option value="a_stalowa_2">Stalowa Wola II</option></select></div>
@@ -763,6 +765,7 @@
                     <button class="grp-tab" onclick="switchGroup('stats', 'a', this)">A Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('stats', 'b', this)">B Klasy</button>
                     <button class="grp-tab" onclick="switchGroup('stats', 'halowa', this)"><i class="fa-solid fa-futbol"></i> Liga Halowa</button>
+                    <button class="grp-tab" onclick="switchGroup('stats', 'futsal', this)"><i class="fa-solid fa-trophy"></i> Ligi Futsalu</button>
                 </div>
                 <div class="league-picker grp-okr"><label class="league-picker-label"><i class="fa-solid fa-futbol"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadStats(this.value,null)"><option value="iv_liga">IV Liga</option><option value="okr_jaroslaw">Okręg Jarosław</option><option value="okr_krosno">Okręg Krosno</option><option value="okr_rzeszow">Okręg Rzeszów</option><option value="okr_debica">Okręg Dębica</option><option value="okr_stalowa">Okręg Stalowa Wola</option></select></div>
                 <div class="league-picker grp-a" style="display:none;"><label class="league-picker-label"><i class="fa-solid fa-shield-halved"></i><span>Wybierz ligę</span></label><select class="league-picker-select" aria-label="Wybierz ligę" onchange="loadStats(this.value,null)"><option value="a_przeworsk">Przeworsk</option><option value="a_jaroslaw">Jarosław</option><option value="a_rzeszow">Rzeszów</option><option value="a_debica">Dębica</option><option value="a_krosno_1">Krosno I</option><option value="a_krosno_2">Krosno II</option><option value="a_krosno_3">Krosno III</option><option value="a_lancut">Łańcut</option><option value="a_mielec">Mielec</option><option value="a_stalowa_1">Stalowa Wola I</option><option value="a_stalowa_2">Stalowa Wola II</option></select></div>
@@ -892,6 +895,7 @@
                         <h2 style="text-transform:uppercase;letter-spacing:1.2px;font-size:0.9rem;">Zarządzanie</h2>
                         <div style="display:flex;gap:4px;flex-wrap:wrap;">
                             <button class="btn-sm" onclick="showAT('se')" id="at-se">Sezony halowe</button>
+                            <button class="btn-sm" onclick="showAT('fu')" id="at-fu"><i class="fa-solid fa-trophy"></i> Ligi Futsalu</button>
                             <button class="btn-sm" onclick="showAT('ma')" id="at-ma" style="background:var(--green-glow);color:var(--green);">Mecze</button>
                             <button class="btn-sm" onclick="showAT('ta')" id="at-ta">Tabela</button>
                             <button class="btn-sm" onclick="showAT('st')" id="at-st">Statystyki</button>
@@ -919,6 +923,40 @@
                             <button class="btn" onclick="createHalowaGroup()">Dodaj grupę</button>
                         </div>
                         <h3 style="font-size:.78rem;color:var(--muted);margin:0 0 12px;text-transform:uppercase;">Utworzone sezony i grupy</h3><div id="halowa-season-list"></div>
+                    </div>
+                    <div id="fu" style="display:none;">
+                        <div class="card" style="margin-bottom:1.2rem;">
+                            <div class="league-label"><i class="fa-solid fa-futbol"></i> Rozgrywki futsalowe</div>
+                            <h3>Dodaj ligę futsalu</h3>
+                            <p style="font-size:.82rem;color:var(--muted);">Wpisz własną nazwę, np. III Liga Futsalu, II Liga Futsalu lub Liga Wojewódzka. Każda liga ma niezależne sezony.</p>
+                            <input id="futsal-league-name" placeholder="Nazwa ligi, np. III Liga Futsalu">
+                            <button class="btn" onclick="createFutsalLeague()">Dodaj ligę</button>
+                        </div>
+                        <div class="card" style="margin-bottom:1.2rem;">
+                            <h3>Utwórz sezon</h3>
+                            <select id="futsal-season-league"><option value="">Wybierz ligę</option></select>
+                            <input id="futsal-season-name" placeholder="Sezon, np. 2026/2027">
+                            <button class="btn" onclick="createFutsalSeason()">Utwórz sezon</button>
+                        </div>
+                        <div class="card" style="margin-bottom:1.2rem;">
+                            <h3>Etap grupowy i awans</h3>
+                            <p style="font-size:.82rem;color:var(--muted);">Dodaj grupy i określ, ile najlepszych drużyn z każdej grupy awansuje do fazy pucharowej. Przykład: 2 miejsca z każdej grupy → ćwierćfinały/półfinały/finał zależnie od liczby zespołów.</p>
+                            <select id="futsal-group-season"><option value="">Wybierz sezon</option></select>
+                            <input id="futsal-group-name" placeholder="Nazwa grupy, np. Grupa A">
+                            <label style="display:block;margin:10px 0 5px;color:var(--muted);font-size:.8rem;">Liczba miejsc awansujących z grupy</label>
+                            <input id="futsal-group-qualifiers" type="number" min="0" max="16" value="2">
+                            <button class="btn" onclick="createFutsalGroup()">Dodaj grupę</button>
+                        </div>
+                        <div class="card" style="margin-bottom:1.2rem;">
+                            <h3>Faza pucharowa</h3>
+                            <p style="font-size:.82rem;color:var(--muted);">Utwórz kolejne rundy i przypisz do nich zakwalifikowane zespoły. Wyniki spotkań zapisuj w standardowym panelu meczów, wybierając odpowiednią ligę/grupę.</p>
+                            <select id="futsal-knockout-season"><option value="">Wybierz sezon</option></select>
+                            <select id="futsal-knockout-round"><option value="1/8 finału">1/8 finału</option><option value="Ćwierćfinał">Ćwierćfinał</option><option value="Półfinał">Półfinał</option><option value="Mecz o 3. miejsce">Mecz o 3. miejsce</option><option value="Finał">Finał</option></select>
+                            <textarea id="futsal-knockout-teams" rows="3" placeholder="Jedna para na linię, np. Zwycięzca Grupy A vs Drugi Grupy B"></textarea>
+                            <button class="btn" onclick="saveFutsalKnockout()">Zapisz rundę</button>
+                        </div>
+                        <h3 style="font-size:.78rem;color:var(--muted);text-transform:uppercase;">Utworzone rozgrywki</h3>
+                        <div id="futsal-admin-list"></div>
                     </div>
                     <div id="li" style="display:none;">
                         <div class="card live-admin-card" style="margin-bottom:1.2rem;">
@@ -1311,6 +1349,77 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         let halowaSeasons = [];
         let activeHalowaSeason = '';
 
+
+        const FUTSAL_LEAGUES_COL='futsalLeagues', FUTSAL_SEASONS_COL='futsalSeasons', FUTSAL_GROUPS_COL='futsalGroups', FUTSAL_KO_COL='futsalKnockout';
+        let futsalLeagues=[], futsalSeasons=[], futsalGroups=[], futsalKnockout=[], activeFutsalSeason='';
+        function futsalSlug(v){return halowaSlug(v);}
+        async function loadFutsal(){
+            try{
+                const [a,b,c,d]=await Promise.all([
+                    window.db.collection(FUTSAL_LEAGUES_COL).get(),window.db.collection(FUTSAL_SEASONS_COL).get(),
+                    window.db.collection(FUTSAL_GROUPS_COL).get(),window.db.collection(FUTSAL_KO_COL).get()
+                ]);
+                futsalLeagues=a.docs.map(x=>({id:x.id,...x.data()}));
+                futsalSeasons=b.docs.map(x=>({id:x.id,...x.data()}));
+                futsalGroups=c.docs.map(x=>({id:x.id,...x.data()}));
+                futsalKnockout=d.docs.map(x=>({id:x.id,...x.data()}));
+                futsalSeasons.forEach(x=>{L[x.leagueKey]=`${x.leagueName} • ${x.name}`;});
+                futsalGroups.forEach(x=>{L[x.leagueKey]=`${x.leagueName} • ${x.seasonName} • ${x.name}`;});
+                renderFutsalAdmin();renderFutsalNav();populateBulkLeagueSelectors();
+            }catch(e){console.warn('Futsal data load failed',e);}
+        }
+        async function createFutsalLeague(){
+            if(!user)return;const name=document.getElementById('futsal-league-name').value.trim();if(!name)return alert('Wpisz nazwę ligi.');
+            const id='futsal_'+futsalSlug(name);if(futsalLeagues.some(x=>x.id===id))return alert('Taka liga już istnieje.');
+            await window.db.collection(FUTSAL_LEAGUES_COL).doc(id).set({name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+            document.getElementById('futsal-league-name').value='';await loadFutsal();alert('Dodano ligę futsalu.');
+        }
+        async function createFutsalSeason(){
+            if(!user)return;const leagueId=document.getElementById('futsal-season-league').value,name=document.getElementById('futsal-season-name').value.trim();
+            const league=futsalLeagues.find(x=>x.id===leagueId);if(!league||!name)return alert('Wybierz ligę i wpisz sezon.');
+            const id=leagueId+'__'+futsalSlug(name);if(futsalSeasons.some(x=>x.id===id))return alert('Ten sezon już istnieje.');
+            await window.db.collection(FUTSAL_SEASONS_COL).doc(id).set({leagueId,leagueName:league.name,name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+            document.getElementById('futsal-season-name').value='';await loadFutsal();alert('Utworzono sezon '+name+'.');
+        }
+        async function createFutsalGroup(){
+            if(!user)return;const seasonId=document.getElementById('futsal-group-season').value,name=document.getElementById('futsal-group-name').value.trim(),qualifiers=Math.max(0,Math.min(16,Number(document.getElementById('futsal-group-qualifiers').value)||0));
+            const season=futsalSeasons.find(x=>x.id===seasonId);if(!season||!name)return alert('Wybierz sezon i nazwij grupę.');
+            const id=seasonId+'__'+futsalSlug(name);if(futsalGroups.some(x=>x.id===id))return alert('Taka grupa już istnieje.');
+            const leagueKey=id;
+            await window.db.collection(FUTSAL_GROUPS_COL).doc(id).set({seasonId,seasonName:season.name,leagueId:season.leagueId,leagueName:season.leagueName,name,qualifiers,leagueKey,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+            document.getElementById('futsal-group-name').value='';await loadFutsal();alert(`Dodano ${name}. Awans: ${qualifiers} drużyn.`);
+        }
+        async function saveFutsalKnockout(){
+            if(!user)return;const seasonId=document.getElementById('futsal-knockout-season').value,round=document.getElementById('futsal-knockout-round').value,raw=document.getElementById('futsal-knockout-teams').value.trim();
+            const season=futsalSeasons.find(x=>x.id===seasonId);if(!season||!raw)return alert('Wybierz sezon i wpisz pary.');
+            const pairs=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+            await window.db.collection(FUTSAL_KO_COL).add({seasonId,seasonName:season.name,leagueName:season.leagueName,round,pairs,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+            document.getElementById('futsal-knockout-teams').value='';await loadFutsal();alert('Zapisano '+round+'.');
+        }
+        function renderFutsalAdmin(){
+            const fill=(id,items,placeholder,fn)=>{const el=document.getElementById(id);if(!el)return;const old=el.value;el.innerHTML=`<option value="">${placeholder}</option>`+items.map(x=>`<option value="${halowaEscape(x.id)}">${halowaEscape(x.leagueName?x.leagueName+' • '+x.name:x.name)}</option>`).join('');if(items.some(x=>x.id===old))el.value=old;};
+            fill('futsal-season-league',futsalLeagues,'Wybierz ligę');fill('futsal-group-season',futsalSeasons,'Wybierz sezon');fill('futsal-knockout-season',futsalSeasons,'Wybierz sezon');
+            const el=document.getElementById('futsal-admin-list');if(!el)return;
+            el.innerHTML=futsalLeagues.map(l=>`<div class="card" style="padding:13px;margin:8px 0"><b>${halowaEscape(l.name)}</b>${futsalSeasons.filter(x=>x.leagueId===l.id).map(se=>`<div style="margin:9px 0 0 10px"><strong>${halowaEscape(se.name)}</strong><div style="font-size:.8rem;color:var(--muted)">${futsalGroups.filter(g=>g.seasonId===se.id).map(g=>`${halowaEscape(g.name)} (awans: ${g.qualifiers})`).join(' • ')||'Brak grup'}</div>${futsalKnockout.filter(k=>k.seasonId===se.id).map(k=>`<div style="margin-top:5px"><b>${halowaEscape(k.round)}</b>: ${k.pairs.map(halowaEscape).join(' | ')}</div>`).join('')}</div>`).join('')}</div>`).join('')||'<p>Nie dodano jeszcze lig futsalu.</p>';
+        }
+        function renderFutsalNav(){
+            ['matches','table','stats'].forEach(section=>{
+                const root=document.getElementById('futsal-nav-'+section);if(!root)return;
+                if(!futsalSeasons.length){root.innerHTML='<span class="halowa-switcher-empty">Ligi i sezony futsalu pojawią się po dodaniu ich w panelu redakcji.</span>';return;}
+                const season=futsalSeasons.find(x=>x.id===activeFutsalSeason)||futsalSeasons[0];activeFutsalSeason=season.id;
+                const groups=futsalGroups.filter(x=>x.seasonId===season.id);
+                root.innerHTML=`<label class="halowa-switcher-field"><span>Liga i sezon</span><select class="halowa-switcher-select" onchange="changeFutsalSeason('${section}',this.value)">${futsalSeasons.map(x=>`<option value="${halowaEscape(x.id)}" ${x.id===season.id?'selected':''}>${halowaEscape(x.leagueName+' • '+x.name)}</option>`).join('')}</select></label><label class="halowa-switcher-field"><span>${section==='matches'?'Etap / grupa':'Grupa'}</span><select class="halowa-switcher-select" onchange="changeFutsalGroup('${section}',this.value)">${groups.map(g=>`<option value="${halowaEscape(g.leagueKey)}">${halowaEscape(g.name)}</option>`).join('')}${section==='matches'?'<option value="__futsal_knockout">Faza pucharowa</option>':''}</select></label>`;
+                if(section==='matches'&&groups.length){const sel=root.querySelectorAll('select')[1];if(sel)sel.value=groups[0].leagueKey;}
+            });
+        }
+        function changeFutsalSeason(section,id){activeFutsalSeason=id;renderFutsalNav();const group=futsalGroups.find(x=>x.seasonId===id);if(group)runSelectedLeague(section,group.leagueKey);}
+        function changeFutsalGroup(section,key){if(key==='__futsal_knockout'){renderFutsalKnockoutPublic(section);return;}runSelectedLeague(section,key);}
+        function renderFutsalKnockoutPublic(section){
+            if(section!=='matches')return;const season=futsalSeasons.find(x=>x.id===activeFutsalSeason);const root=document.getElementById('upcoming-grid');const results=document.getElementById('results-grid');if(!season)return;
+            const rounds=futsalKnockout.filter(x=>x.seasonId===season.id);
+            root.innerHTML=rounds.length?rounds.map(r=>`<div class="card" style="padding:16px"><b>${halowaEscape(r.round)}</b>${r.pairs.map(p=>`<p style="margin:8px 0">${halowaEscape(p)}</p>`).join('')}</div>`).join(''):'<div class="news-empty">Faza pucharowa nie została jeszcze skonfigurowana.</div>';results.innerHTML='';
+        }
+
         const A_LEAGUES = [
             'a_przeworsk','a_jaroslaw','a_rzeszow','a_debica','a_krosno_1','a_krosno_2','a_krosno_3','a_lancut','a_mielec','a_stalowa_1','a_stalowa_2'
         ];
@@ -1464,10 +1573,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             if(!wrap) return;
             wrap.querySelectorAll('.grp-tab').forEach(b => b.classList.remove('active'));
             if(btn) btn.classList.add('active');
-            wrap.querySelectorAll('.grp-okr, .grp-a, .grp-b, .grp-halowa').forEach(el => el.style.display = 'none');
+            wrap.querySelectorAll('.grp-okr, .grp-a, .grp-b, .grp-halowa, .grp-futsal').forEach(el => el.style.display = 'none');
             const target = wrap.querySelector('.grp-' + grp);
             if(!target) return;
             target.style.display = grp === 'halowa' ? 'block' : 'flex';
+            if(grp === 'futsal') { target.style.display='block'; if(!activeFutsalSeason&&futsalSeasons.length)activeFutsalSeason=futsalSeasons[0].id; renderFutsalNav(); const season=futsalSeasons.find(x=>x.id===activeFutsalSeason); const group=season&&futsalGroups.find(x=>x.seasonId===season.id); if(group)runSelectedLeague(sectionId,group.leagueKey); return; }
             if(grp === 'halowa') {
                 if(!activeHalowaSeason && halowaSeasons.length) activeHalowaSeason = halowaSeasons[0].leagueKey;
                 renderHalowaSeasonNav();
@@ -2481,6 +2591,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 document.getElementById('login-panel').style.display='none';
                 document.getElementById('dash').style.display='block';
                 await loadHalowaSeasons();
+                await loadFutsal();
                 populateBulkLeagueSelectors();
                 renderHalowaAdminSeasons();
                 loadAdminM(); loadAdminT(); loadAdminZ(); loadAdminP(); loadAdminS(); loadAdminLiveHistory();
@@ -2497,7 +2608,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
         function logout(){auth.signOut();go('home');}
 
         function showAT(tab){
-            ['ma','ta','st','za','po','se','li'].forEach(t=>{
+            ['ma','ta','st','za','po','se','li','fu'].forEach(t=>{
                 document.getElementById(t).style.display=(t===tab)?'block':'none';
                 const b=document.getElementById('at-'+t);
                 b.style.background=(t===tab)?'var(--green-glow)':'transparent';
@@ -3856,6 +3967,7 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
 
         async function preloadSiteData(){
             await loadHalowaSeasons();
+            await loadFutsal();
             sectionLoaded.home=true;
 
             // Start loading immediately on page entry.

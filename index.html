@@ -1388,6 +1388,30 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
             await window.db.collection(FUTSAL_LEAGUES_COL).doc(id).set({name,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
             document.getElementById('futsal-league-name').value='';await loadFutsal();alert('Dodano ligę futsalu.');
         }
+        async function editFutsalLeague(id){
+            if(!user)return;const league=futsalLeagues.find(x=>x.id===id);if(!league)return;
+            const value=prompt('Nowa nazwa ligi:',league.name);if(value===null)return;const name=value.trim();
+            if(!name)return alert('Nazwa ligi nie może być pusta.');
+            if(futsalLeagues.some(x=>x.id!==id&&String(x.name).toLowerCase()===name.toLowerCase()))return alert('Liga o takiej nazwie już istnieje.');
+            try{
+                const batch=window.db.batch();
+                batch.update(window.db.collection(FUTSAL_LEAGUES_COL).doc(id),{name});
+                futsalSeasons.filter(x=>x.leagueId===id).forEach(se=>batch.update(window.db.collection(FUTSAL_SEASONS_COL).doc(se.id),{leagueName:name}));
+                futsalGroups.filter(x=>x.leagueId===id).forEach(g=>batch.update(window.db.collection(FUTSAL_GROUPS_COL).doc(g.id),{leagueName:name}));
+                await batch.commit();await loadFutsal();alert('Zmieniono nazwę ligi.');
+            }catch(e){console.error(e);alert('Nie udało się edytować ligi: '+(e.message||e));}
+        }
+        async function deleteFutsalLeague(id){
+            if(!user)return;const league=futsalLeagues.find(x=>x.id===id);if(!league)return;
+            const seasons=futsalSeasons.filter(x=>x.leagueId===id),seasonIds=seasons.map(x=>x.id);
+            const groups=futsalGroups.filter(x=>x.leagueId===id),knockouts=futsalKnockout.filter(x=>seasonIds.includes(x.seasonId));
+            if(!confirm(`Usunąć ligę „${league.name}” wraz z ${seasons.length} sezonami, ${groups.length} grupami i ${knockouts.length} rundami pucharowymi? Tej operacji nie można cofnąć. Istniejące mecze nie zostaną automatycznie usunięte.`))return;
+            try{
+                const refs=[window.db.collection(FUTSAL_LEAGUES_COL).doc(id),...seasons.map(x=>window.db.collection(FUTSAL_SEASONS_COL).doc(x.id)),...groups.map(x=>window.db.collection(FUTSAL_GROUPS_COL).doc(x.id)),...knockouts.map(x=>window.db.collection(FUTSAL_KO_COL).doc(x.id))];
+                for(let i=0;i<refs.length;i+=450){const batch=window.db.batch();refs.slice(i,i+450).forEach(ref=>batch.delete(ref));await batch.commit();}
+                await loadFutsal();alert('Usunięto ligę i przypisane do niej rozgrywki.');
+            }catch(e){console.error(e);alert('Nie udało się usunąć ligi: '+(e.message||e));}
+        }
         async function createFutsalSeason(){
             if(!user)return;const leagueId=document.getElementById('futsal-season-league').value,name=document.getElementById('futsal-season-name').value.trim();
             const league=futsalLeagues.find(x=>x.id===leagueId);if(!league||!name)return alert('Wybierz ligę i wpisz sezon.');
@@ -1442,7 +1466,11 @@ Klub B, https://example.com/herb-b.png, ręcznie, 5, 12, +4"></textarea>
                 return `<section style="border:1px solid var(--border);border-radius:12px;padding:13px;margin:9px 0;background:var(--card-bg,rgba(255,255,255,.02));">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                         <strong style="font-size:.96rem;"><i class="fa-solid fa-trophy" style="color:var(--green);margin-right:6px;"></i>${halowaEscape(l.name)}</strong>
-                        <span style="font-size:.7rem;color:var(--muted);">${seasons.length} ${seasons.length===1?'sezon':'sezony'}</span>
+                        <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span style="font-size:.7rem;color:var(--muted);">${seasons.length} ${seasons.length===1?'sezon':'sezony'}</span>
+                            <button type="button" class="btn-sm" onclick="editFutsalLeague('${halowaEscape(l.id)}')">Edytuj ligę</button>
+                            <button type="button" class="btn-sm" style="color:#ff7777" onclick="deleteFutsalLeague('${halowaEscape(l.id)}')">Usuń ligę</button>
+                        </span>
                     </div>
                     ${seasons.length?seasons.map(se=>{
                         const groups=futsalGroups.filter(g=>g.seasonId===se.id);
